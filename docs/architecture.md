@@ -22,20 +22,20 @@ Décisions : [ADR-001](decisions/ADR-001-lecture-par-tache-claude.md) · [ADR-00
 | Échange avec Claude | Remettre un lot de travail, contrôler et enregistrer les réponses | Sources, Skills, Verdicts |
 
 ## Tables principales
-Chaque table métier porte `account_id NOT NULL`. Les clés étrangères incluent `account_id` : une ligne ne peut pas pointer vers celle d'un autre compte.
+Chaque table métier porte `account_id NOT NULL`. Les clés étrangères incluent `account_id` : une ligne ne peut pas pointer vers celle d'un autre compte. Champs, états et règles de calcul : [data-model.md](data-model.md).
 
 | Table | Rôle | Règle clé |
 | --- | --- | --- |
 | `account` | Le compte | Un seul au départ |
 | `channel` | Ce qu'on suit, priorité, consigne de lecture | Un channel n'existe qu'une fois par compte |
-| `source` | Vidéo ou repo, texte lu, résumé, état de lecture | Une adresse n'existe qu'une fois par compte |
+| `source`, `source_file` | Vidéo, repo ou article, et les fichiers lus | Une adresse n'existe qu'une fois par compte |
 | `category`, `source_category` | Thèmes et rattachements | |
-| `skill` | Fiche, chemin dans le repo, contenu et version lus | Sans chemin : pas de verdict |
-| `verdict` | Une source jugée pour un skill, et pourquoi | Garde la version du skill comparée |
-| `proposal`, `proposal_source` | Modification suggérée et ses sources | Proposée, validée, refusée ou greffée |
-| `run` | Journal de chaque passage | Sources traitées, quota consommé, erreurs |
+| `skill`, `skill_version` | Fiche, et contenu lu à chaque version | Sans chemin : pas de verdict |
+| `batch`, `batch_source`, `batch_skill` | Ce qui est remis à la tâche Claude | Une source n'est que dans un seul lot ouvert |
+| `verdict` | Une source jugée pour un skill, et pourquoi | Unique par lot, source et skill |
+| `proposal`, `change` | Modification suggérée, en une à trois parties | Proposée, validée, refusée ou greffée |
 
-États et types : `text` + `CHECK`. Compteur d'un skill : verdicts « à greffer » sans proposition greffée ni refusée.
+États et types : `text` + `CHECK`. La table `run`, journal de chaque passage, arrive avec le module YouTube.
 
 ## Flux critiques
 1. **Préparer** (tôt le matin, app) : channels → API YouTube → nouvelles sources « à lire » → transcriptions dans la limite du quota → contenu actuel des skills.
@@ -69,13 +69,6 @@ Les clés vivent dans les variables d'environnement de Vercel. Celle de la tâch
 - À vérifier au socle : sur l'offre gratuite, Vercel ne déploie un repo privé que si [l'auteur du commit est le propriétaire du compte](https://vercel.com/docs/git). Les commits signés Claude pourraient être bloqués.
 
 ## Reprise de l'artifact « Veille Nexxia »
-Un script d'import, lancé une fois, sur 108 fiches comptées le 22/12/2026.
+Un script d'import, qu'on peut relancer sans dégât : la veille écrit dans l'artifact jusqu'à la bascule. Sur 108 fiches comptées le 22/12/2026, 101 sont reprises. Détail et déroulé : [data-model.md](data-model.md#reprise-de-lartifact--veille-nexxia-).
 
-| Artifact | Devient | Remarque |
-| --- | --- | --- |
-| 5 `channels` | `channel` | Anthony Bourbon et Romain Lanéry écartés : hors veille tech |
-| 6 `videos` | `source` | Celles des channels écartés ne sont pas reprises |
-| 81 `resources` | `source` | Les notes d'Antoine et ses choix sont conservés |
-| 16 `skills` | `skill` | 6 ont un contenu lisible dans `nexxia-skills` |
-
-L'artifact reste en ligne comme sauvegarde. La tâche « Veille skills YouTube » s'arrête le jour de la bascule : elle puise dans le même quota.
+L'artifact reste en ligne comme sauvegarde. La tâche « Veille skills YouTube (v2) » s'arrête le jour de la bascule : elle puise dans le même quota.

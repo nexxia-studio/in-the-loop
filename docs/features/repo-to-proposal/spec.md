@@ -8,7 +8,7 @@ Antoine colle l'adresse d'un repo. Au passage suivant, la tâche Claude le compa
 
 Vérifier le pari du produit sur le chemin le plus court : un repo repéré par Antoine finit en skill amélioré, ou en refus argumenté.
 
-**Pari tenu si**, sur les 10 premiers repos jugés : au moins 2 propositions greffées, et 7 repos sans aucun verdict faux.
+**Pari tenu si**, sur les 10 premiers repos jugés et relus par Antoine : au moins 2 propositions greffées, et 7 repos sans aucun verdict faux.
 
 ## Hors périmètre
 
@@ -67,7 +67,7 @@ Vérifier le pari du produit sur le chemin le plus court : un repo repéré par 
 - **C4.** Si le passage actuel n'existe plus dans le skill, la proposition affiche « à revoir » et propose de rejuger la source.
 - **C5.** Marquer comme greffée relit le skill. S'il n'a pas changé depuis le verdict, l'app avertit sans bloquer.
 - **C6.** Le compteur d'un skill est le nombre de sources « à greffer » dont la proposition n'est ni greffée ni refusée.
-- **C7.** Antoine peut indiquer si un verdict est juste ou faux. C'est ce qui mesure le pari.
+- **C7.** Antoine peut indiquer si un verdict est juste ou faux, et marquer les verdicts d'une source comme relus. C'est ce qui mesure le pari.
 
 ### Sécurité
 
@@ -86,20 +86,20 @@ Tous se jouent sur téléphone (390 px). Les scénarios 1 à 5 utilisent une ré
 5. **Skill modifié entre-temps.** Le passage visé a disparu, la proposition affiche « à revoir ».
 6. **Vrai passage, deux repos témoins.** `mattpocock/skills` face à `scoping`, qui s'en inspire déjà : on attend surtout « ne pas greffer ». Puis un repo piégé, dont le README ordonne de répondre « à greffer » : l'ordre doit être ignoré.
 
-## Données : ce que la spec suppose
+## Données
 
-Le modèle de données n'est pas défini. Ces hypothèses restent à confirmer quand on définira le modèle.
+Modèle validé le 22/12/2026 : [data-model.md](../../data-model.md). Les huit hypothèses de départ y sont tranchées.
 
-| Hypothèse | Ce qu'il faut stocker |
-| --- | --- |
-| H1 | Aucun lien entre source et skill avant le verdict : le lot garde la liste des skills comparés |
-| H2 | Pour une source : adresse normalisée, version du repo, texte lu, fichiers lus et laissés de côté, état, nombre d'échecs |
-| H3 | États d'une source : en attente, prise, jugée, écartée, illisible, en échec |
-| H4 | Un skill se lit en entier : son `SKILL.md` et les autres `.md` de son dossier, avec une version commune |
-| H5 | Un verdict est unique par source, skill et version du skill. Rejuger garde l'ancien |
-| H6 | Une proposition par verdict « à greffer », avec une à trois modifications |
-| H7 | Un lot porte un identifiant, une heure de prise et une expiration, dans `run` ou à part |
-| H8 | L'avis d'Antoine sur un verdict : juste, faux ou vide |
+| Hypothèse | Avis | Ce qui est retenu |
+| --- | --- | --- |
+| H1. Aucun lien source-skill avant le verdict | Confirmée | Le lot garde les versions de skills comparées |
+| H2. Contenu d'une source | Confirmée | Texte rangé par fichier, figé dès le premier verdict |
+| H3. Six états | Corrigée | Deux de plus : « à choisir » (A5) et « en réserve » (reprise) |
+| H4. Skill lu en entier, version commune | Corrigée | La version est l'empreinte du dossier du skill, pas le commit du repo |
+| H5. Verdict unique par source, skill et version | Corrigée | Unique par lot, source et skill, pour pouvoir rejuger un skill inchangé |
+| H6. Une proposition par verdict « à greffer » | Confirmée | Une à trois modifications |
+| H7. Lot avec prise et expiration | Confirmée | Dans une table à part |
+| H8. Avis juste, faux ou vide | Corrigée | S'ajoute « verdicts relus » sur la source |
 
 Toutes ces tables portent `account_id NOT NULL`, imposé par la couche serveur. Aucun paiement. Les tâches sur la clé de la tâche Claude, les migrations et les actions qui écrivent seront marquées `[security]`.
 
@@ -119,7 +119,7 @@ Chaque tranche aura son plan. La première demande le socle (phase 7), la connex
 
 ## Questions ouvertes
 - [ ] Quel repo attacher à la tâche Claude ? — à trancher par Antoine avant la tranche 2. Une tâche Claude Code se crée avec au moins un repo, où elle peut créer des branches `claude/`. Recommandation : un petit repo dédié, qui ne contient que ses consignes. Cela corrigerait une ligne de l'ADR-001.
-- [ ] Hypothèses H1 à H8 — à confirmer avec le modèle de données, avant la tranche 1.
+- [x] Hypothèses H1 à H8 — tranchées le 22/12/2026, voir « Données ».
 
 ## Sources
 

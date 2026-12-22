@@ -12,7 +12,7 @@ Veille tech automatique qui transforme vidéos et repos en améliorations des sk
 | 1. Cadrage | fait | PRODUCT.md, docs/glossary.md | Validé par Antoine le 22/12 |
 | 2. Validation (bloquante) | reportée : outil perso | docs/customer.md, docs/experiments.md, docs/offer.md | À reprendre si le produit est vendu |
 | 3. Marque | reportée : outil perso | docs/positioning.md | Nom de travail « In the Loop », non vérifié (domaine, marques) |
-| 4. Architecture (bloquante) | fait | docs/architecture.md, docs/decisions/ | Choix d'Antoine le 22/12, validés à la fusion de la PR |
+| 4. Architecture (bloquante) | fait | docs/architecture.md, docs/data-model.md, docs/decisions/ | Choix d'Antoine le 22/12, validés à la fusion de la PR |
 | 5. Juridique | reportée : outil perso | docs/legal.md | |
 | 6. Design | à faire | DESIGN.md | Charte propre ; sous-skills UX, web design et front-end à écrire avant |
 | 7. Socle | à faire | docs/handoff.md | |
@@ -44,14 +44,16 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 | 2026-12-22 | 4 | Détection par l'API YouTube officielle (ADR-003) | Garder les 10 requêtes pour lire |
 | 2026-12-22 | 4 | Skills lus sur GitHub, jamais modifiés par l'app (ADR-004) | Rien n'est greffé sans Antoine |
 | 2026-12-22 | 8 | Un repo ajouté est comparé aux six skills, sans choix à l'ajout | Choix d'Antoine ; spec dans `docs/features/repo-to-proposal/` |
+| 2026-12-22 | 4 | Modèle de données en 14 tables, import de l'artifact relançable | Détail dans `docs/data-model.md` |
+| 2026-12-22 | 4 | Les 44 repos repris de l'artifact restent en réserve | Rien ne part chez Claude sans un clic d'Antoine |
 
 ## En attente de preuve
 | Expérience | Seuil fixé | Qui | Pour quand |
 | --- | --- | --- | --- |
-| La veille améliore les skills | Sur 10 repos jugés : 2 propositions greffées, 7 repos sans verdict faux | Antoine | Après la tranche 3 de la première boucle |
+| La veille améliore les skills | Sur 10 repos jugés et relus : 2 propositions greffées, 7 repos sans verdict faux | Antoine | Après la tranche 3 de la première boucle |
 
 ## Prochaines actions
-- [ ] Modèle de données : confirmer les hypothèses H1 à H8 de `docs/features/repo-to-proposal/spec.md`.
+- [ ] Avant l'import : confirmer que l'Impeccable du kit est bien `pbakaus/impeccable`.
 - [ ] Avant la tranche 2 : choisir le repo attaché à la tâche Claude.
 - [ ] Quand la boucle tourne : mettre à jour `project-lead` dans `nexxia-skills`, qui décrit encore l'ancien circuit.
 - [ ] Phase 6 : recevoir les skills externes d'Antoine pour les sous-skills UX, web design et front-end, puis écrire la charte.
