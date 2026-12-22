@@ -9,9 +9,12 @@ import { account } from "../../src/db/schema";
 const authUserId = `test-${randomUUID()}`;
 
 describe("table account", () => {
+  let connected = false;
+
   beforeAll(async () => {
     try {
       await db.execute(sql`select 1`);
+      connected = true;
     } catch {
       // Sans la cause : une erreur de connexion peut reprendre l'adresse de la base.
       throw new Error("Base de test injoignable.");
@@ -20,7 +23,10 @@ describe("table account", () => {
 
   afterAll(async () => {
     try {
-      await db.delete(account).where(eq(account.authUserId, authUserId));
+      // Sans connexion, rien à nettoyer, et l'échec du delete afficherait l'hôte.
+      if (connected) {
+        await db.delete(account).where(eq(account.authUserId, authUserId));
+      }
     } finally {
       await db.$client.end();
     }
