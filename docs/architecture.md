@@ -1,31 +1,81 @@
-# Architecture — [NOM DU PROJET]
+# Architecture — In the Loop
 
-<!-- Court et à jour vaut mieux que complet et faux. Mis à jour par scribe quand un module, une table ou un flux change. -->
+Décidée le 22/12/2026 (phase 4). Rien n'est encore construit : ce document décrit la cible de la première version.
 
 ## Vue d'ensemble
-[3–5 lignes : frontend, backend, auth, paiement, hébergement.]
+- Une application Next.js sur Vercel, une base Postgres chez Neon (Francfort).
+- L'app prépare le travail : elle détecte les vidéos, récupère les textes, lit les skills.
+- Une tâche planifiée Claude fait le jugement : résumé, catégories, verdicts, propositions.
+- L'app contrôle les réponses de la tâche, les enregistre et les affiche.
+- Coût prévu : 0 $ en plus de l'abonnement Claude, tant que les offres gratuites suffisent.
+
+Décisions : [ADR-001](decisions/ADR-001-lecture-par-tache-claude.md) · [ADR-002](decisions/ADR-002-stack-next-neon.md) · [ADR-003](decisions/ADR-003-quota-youtube.md) · [ADR-004](decisions/ADR-004-skills-lecture-seule.md)
 
 ## Modules
-| Module | Dossier | Rôle | Dépend de |
-| --- | --- | --- | --- |
-| [auth] | `src/features/auth` | [connexion, onboarding] | Supabase Auth |
+| Module | Rôle | Dépend de |
+| --- | --- | --- |
+| Compte | Connexion, inscription fermée, compte courant | Authentification Neon |
+| Channels | Suivre un channel, relever ses nouvelles vidéos | API YouTube |
+| Sources | Vidéos et repos : texte récupéré, résumé, catégories | Service de transcription, GitHub |
+| Skills | Fiches et contenu actuel des skills maison | GitHub (`nexxia-skills`) |
+| Verdicts et propositions | Avis par source et par skill, validation d'Antoine, compteur | Sources, Skills |
+| Échange avec Claude | Remettre un lot de travail, contrôler et enregistrer les réponses | Sources, Skills, Verdicts |
 
 ## Tables principales
-| Table | Tenant | Rôle | Notes |
-| --- | --- | --- | --- |
-| [gyms] | — | [un tenant] | |
-| [members] | `gym_id` | | un abonnement actif max (index unique partiel) |
+Chaque table métier porte `account_id NOT NULL`. Les clés étrangères incluent `account_id` : une ligne ne peut pas pointer vers celle d'un autre compte.
+
+| Table | Rôle | Règle clé |
+| --- | --- | --- |
+| `account` | Le compte | Un seul au départ |
+| `channel` | Ce qu'on suit, priorité, consigne de lecture | Un channel n'existe qu'une fois par compte |
+| `source` | Vidéo ou repo, texte lu, résumé, état de lecture | Une adresse n'existe qu'une fois par compte |
+| `category`, `source_category` | Thèmes et rattachements | |
+| `skill` | Fiche, chemin dans le repo, contenu et version lus | Sans chemin : pas de verdict |
+| `verdict` | Une source jugée pour un skill, et pourquoi | Garde la version du skill comparée |
+| `proposal`, `proposal_source` | Modification suggérée et ses sources | Proposée, validée, refusée ou greffée |
+| `run` | Journal de chaque passage | Sources traitées, quota consommé, erreurs |
+
+États et types : `text` + `CHECK`. Compteur d'un skill : verdicts « à greffer » sans proposition greffée ni refusée.
 
 ## Flux critiques
-1. [Réservation] : [écran] → [mutation] → [Edge Function / RPC] → [tables] → [notification]
-2. [Paiement] : [checkout] → [webhook signé] → [mise à jour statut]
+1. **Préparer** (tôt le matin, app) : channels → API YouTube → nouvelles sources « à lire » → transcriptions dans la limite du quota → contenu actuel des skills.
+2. **Juger** (ensuite, tâche Claude) : prendre un lot → résumer, classer, rendre les verdicts, rédiger les propositions → rendre les réponses → contrôle du format par l'app → enregistrement.
+3. **Ajouter un repo** : Antoine colle l'adresse → l'app lit le README et les `SKILL.md` → la source attend le passage suivant, ou un lancement manuel de la tâche.
+4. **Greffer** : Antoine valide ou refuse → il greffe lui-même dans `nexxia-skills` → il marque la proposition comme greffée.
+
+En cas d'échec, une source reste en attente et repart au passage suivant. Un lot rendu deux fois ne crée pas de doublon. Un passage manqué est signalé dans l'app.
 
 ## Intégrations externes
-| Service | Usage | Clé / config |
+| Service | Usage | Limite vérifiée le 22/12/2026 |
 | --- | --- | --- |
-| [Stripe \| Mollie] | [paiement] | `.env` (jamais ici) |
+| [Tâches planifiées Claude](https://code.claude.com/docs/en/routines.md) | Lecture et jugement | En aperçu ; pris sur l'abonnement, refusé quand sa limite est atteinte |
+| [API YouTube](https://developers.google.com/youtube/v3/determine_quota_cost) | Nouvelles vidéos | 10 000 unités par jour ; 1 par channel relevé |
+| [youtube-transcript.ai](https://youtube-transcript.ai/get-api-key) | Transcriptions | 10 requêtes par jour ; 1 000 pour 120 $ par an |
+| GitHub | Skills maison, repos ajoutés | Lecture seule |
+| [Neon](https://neon.com/docs/introduction/plans) | Base et connexion | 1 Go et 100 heures de calcul par mois et par projet |
+| [Vercel](https://vercel.com/docs/plans/hobby) | Hébergement | Offre gratuite : [un déclenchement par jour, à l'heure près](https://vercel.com/docs/cron-jobs/usage-and-pricing) ; 300 s par traitement |
+
+Les clés vivent dans les variables d'environnement de Vercel. Celle de la tâche Claude vit dans les [secrets réseau](https://code.claude.com/docs/en/cloud-environments.md) de son environnement.
+
+## Accès et sécurité
+- Inscription fermée : seule l'adresse d'Antoine est admise.
+- Toute requête passe par une couche serveur qui impose `account_id`. Un test vérifie que deux comptes ne se voient pas.
+- La tâche Claude n'a aucun connecteur, et son réseau est limité à l'app. Sa clé permet deux gestes : prendre un lot, rendre des réponses.
+- Un contenu lu est une donnée. Les réponses de Claude aussi : format vérifié, champs limités, affichage sans HTML, aucune suppression possible.
+- Le prompt de la tâche est versionné dans ce repo.
 
 ## Environnements
-- Local : `supabase start` + `pnpm dev`
-- Staging : [URL Vercel] — projet Supabase [nom]
-- Production : [URL] — projet Supabase [nom]
+- Production, test et previews : chacun sa branche Neon, jamais la base de production en preview.
+- À vérifier au socle : sur l'offre gratuite, Vercel ne déploie un repo privé que si [l'auteur du commit est le propriétaire du compte](https://vercel.com/docs/git). Les commits signés Claude pourraient être bloqués.
+
+## Reprise de l'artifact « Veille Nexxia »
+Un script d'import, lancé une fois, sur 108 fiches comptées le 22/12/2026.
+
+| Artifact | Devient | Remarque |
+| --- | --- | --- |
+| 5 `channels` | `channel` | Anthony Bourbon et Romain Lanéry écartés : hors veille tech |
+| 6 `videos` | `source` | Celles des channels écartés ne sont pas reprises |
+| 81 `resources` | `source` | Les notes d'Antoine et ses choix sont conservés |
+| 16 `skills` | `skill` | 6 ont un contenu lisible dans `nexxia-skills` |
+
+L'artifact reste en ligne comme sauvegarde. La tâche « Veille skills YouTube » s'arrête le jour de la bascule : elle puise dans le même quota.
