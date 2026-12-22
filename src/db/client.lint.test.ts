@@ -36,7 +36,7 @@ describe("règle d'import de la base", () => {
       "src/proxy.ts",
       'export const load = () => import("drizzle-orm/node-postgres/driver");',
     ],
-    ["tests/integration/a.test.ts", 'export * from "../../src/db/client";'],
+    ["tests/factories/account.ts", 'export * from "../../src/db/client";'],
   ])(
     "refuse l'import du client hors de src/db (%s : %s)",
     async (path, code) => {
@@ -52,6 +52,7 @@ describe("règle d'import de la base", () => {
     ["src/db/client.ts", 'import { Pool } from "pg";\nexport { Pool };'],
     ["src/proxy.ts", 'export * from "@/db/accounts";'],
     ["src/proxy.ts", 'export * from "drizzle-orm";'],
+    ["tests/integration/a.test.ts", 'export * from "../../src/db/client";'],
   ])("laisse passer ce qui est permis (%s : %s)", async (path, code) => {
     const refused = await isRefused(code, path);
 

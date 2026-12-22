@@ -1,25 +1,41 @@
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
-export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-      // Next résout `server-only` à la compilation ; Vitest a besoin du module vide qu'il embarque.
-      "server-only": fileURLToPath(
-        new URL(
-          "./node_modules/next/dist/compiled/server-only/empty.js",
-          import.meta.url,
+export default defineConfig(({ mode }) => {
+  // `pnpm test:integration` : les seuls tests qui touchent la base. `pnpm test` n'en ouvre aucune.
+  const integration = mode === "integration";
+
+  // Une variable déjà posée dans le shell l'emporte sur le fichier, comme dans drizzle.config.ts.
+  if (integration && existsSync(".env.local")) {
+    process.loadEnvFile(".env.local");
+  }
+
+  return {
+    plugins: [react()],
+    resolve: {
+      alias: {
+        "@": fileURLToPath(new URL("./src", import.meta.url)),
+        // Next résout `server-only` à la compilation ; Vitest a besoin du module vide qu'il embarque.
+        "server-only": fileURLToPath(
+          new URL(
+            "./node_modules/next/dist/compiled/server-only/empty.js",
+            import.meta.url,
+          ),
         ),
-      ),
+      },
     },
-  },
-  test: {
-    environment: "jsdom",
-    // Testing Library démonte le rendu entre deux tests seulement si afterEach est global.
-    globals: true,
-    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.ts"],
-  },
+    test: {
+      environment: "jsdom",
+      // Testing Library démonte le rendu entre deux tests seulement si afterEach est global.
+      globals: true,
+      include: integration
+        ? ["tests/integration/**/*.test.ts"]
+        : ["src/**/*.test.{ts,tsx}", "tests/**/*.test.ts"],
+      exclude: integration
+        ? configDefaults.exclude
+        : [...configDefaults.exclude, "tests/integration/**"],
+    },
+  };
 });

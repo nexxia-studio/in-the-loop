@@ -22,7 +22,8 @@ export default defineConfig([
   ...nextTypescript,
   {
     files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
-    ignores: ["src/db/**"],
+    // Les tests d'intégration ouvrent la base pour la vérifier de l'extérieur.
+    ignores: ["src/db/**", "tests/integration/**"],
     rules: {
       "no-restricted-imports": [
         "error",
