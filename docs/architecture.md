@@ -40,7 +40,7 @@ Chaque table métier porte `account_id NOT NULL`. Les clés étrangères incluen
 ## Flux critiques
 1. **Préparer** (tôt le matin, app) : channels → API YouTube → nouvelles sources « à lire » → transcriptions dans la limite du quota → contenu actuel des skills.
 2. **Juger** (ensuite, tâche Claude) : prendre un lot → résumer, classer, rendre les verdicts, rédiger les propositions → rendre les réponses → contrôle du format par l'app → enregistrement.
-3. **Ajouter un repo** : Antoine colle l'adresse → l'app lit le README et les `SKILL.md` → la source attend le passage suivant, ou un lancement manuel de la tâche.
+3. **Ajouter un repo** : Antoine colle l'adresse → l'app lit le README et les `SKILL.md`, et Antoine choisit les fichiers au-delà de 100 000 caractères → la source attend le passage suivant, ou un lancement manuel de la tâche.
 4. **Greffer** : Antoine valide ou refuse → il greffe lui-même dans `nexxia-skills` → il marque la proposition comme greffée.
 
 En cas d'échec, une source reste en attente et repart au passage suivant. Un lot rendu deux fois ne crée pas de doublon. Un passage manqué est signalé dans l'app.
