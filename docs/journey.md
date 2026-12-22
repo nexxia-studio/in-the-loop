@@ -14,7 +14,7 @@ Veille tech automatique qui transforme vidéos et repos en améliorations des sk
 | 3. Marque | reportée : outil perso | docs/positioning.md | Nom de travail « In the Loop », non vérifié (domaine, marques) |
 | 4. Architecture (bloquante) | fait | docs/architecture.md, docs/data-model.md, docs/decisions/ | Choix d'Antoine le 22/12, validés à la fusion de la PR |
 | 5. Juridique | reportée : outil perso | docs/legal.md | |
-| 6. Design | à faire | DESIGN.md | Charte propre ; sous-skills UX, web design et front-end à écrire avant |
+| 6. Design | en cours | DESIGN.md | Charte validée par Antoine le 22/12 ; restent les sous-skills UX, web design et front-end |
 | 7. Socle | à faire | docs/handoff.md | |
 | 8. Modules | à faire | docs/modules/, docs/features/ | |
 | 9. Lancement | à faire | docs/launch.md | |
@@ -46,6 +46,8 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 | 2026-12-22 | 8 | Un repo ajouté est comparé aux six skills, sans choix à l'ajout | Choix d'Antoine ; spec dans `docs/features/repo-to-proposal/` |
 | 2026-12-22 | 4 | Modèle de données en 14 tables, import de l'artifact relançable | Détail dans `docs/data-model.md` |
 | 2026-12-22 | 4 | Les 44 repos repris de l'artifact restent en réserve | Rien ne part chez Claude sans un clic d'Antoine |
+| 2026-12-22 | 6 | Charte « le branchement » : fond vert uni, verre crème pour ce qui est à greffer, pêche réservé à « à greffer » | Choix d'Antoine ; le tri se voit avant de lire |
+| 2026-12-22 | 6 | La charte s'écrit avant les sous-skills de design | Les sous-skills partent des règles de la charte |
 
 ## En attente de preuve
 | Expérience | Seuil fixé | Qui | Pour quand |
@@ -56,7 +58,7 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 - [ ] Avant l'import : confirmer que l'Impeccable du kit est bien `pbakaus/impeccable`.
 - [ ] Avant la tranche 2 : choisir le repo attaché à la tâche Claude.
 - [ ] Quand la boucle tourne : mettre à jour `project-lead` dans `nexxia-skills`, qui décrit encore l'ancien circuit.
-- [ ] Phase 6 : recevoir les skills externes d'Antoine pour les sous-skills UX, web design et front-end, puis écrire la charte.
+- [ ] Phase 6 : écrire les sous-skills UX, web design et front-end à partir de DESIGN.md et des quatre repos retenus (`pbakaus/impeccable`, `anthropics/skills`, `vercel-labs/agent-skills`, `nexu-io/open-design`). On reprend l'idée, on n'installe rien.
 - [ ] Phase 7 : adapter à Neon et Drizzle ce que le kit écrit encore pour Supabase (agents `explorer`, `reviewer`, `security-auditor`, règles `frontend` et `tests`, modèle de plan, `settings.json`).
 - [ ] Phase 7 : Antoine crée la clé Google pour l'API YouTube.
 - [ ] Créer l'équipe Linear « In the Loop » et y reporter les décisions.
