@@ -1,6 +1,6 @@
 # ADR-004 — Lire les skills sur GitHub sans jamais y écrire
 
-**Date** : 2026-12-22 · **Statut** : proposé (accepté à la fusion de la PR)
+**Date** : 2026-12-22 · **Statut** : accepté
 
 ## Contexte
 Un verdict compare une source au contenu actuel d'un skill. Aucun skill ne doit changer sans la validation d'Antoine.

@@ -11,3 +11,6 @@ Un seul mot par chose. Ces mots servent partout : specs, tickets, tables, foncti
 | Verdict | `verdict` | L'avis rendu sur une source pour un skill : à greffer ou non, et pourquoi | score, note |
 | Proposition | `proposal` | La modification suggérée d'un skill à partir d'une ou plusieurs sources | suggestion, patch |
 | Greffer | `apply` | Intégrer une proposition validée dans un skill | merger, importer |
+| Lot | `batch` | Les sources et les skills remis ensemble à la tâche Claude | paquet, file |
+| Passage | `run` | Une exécution de la veille ou de la tâche Claude | session, job |
+| Modification | `change` | Un changement précis dans une proposition : un fichier, une section, un texte | diff, patch |
