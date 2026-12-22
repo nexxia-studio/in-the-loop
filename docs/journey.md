@@ -60,6 +60,7 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 
 ## Prochaines actions
 - [ ] Socle : créer la branche Neon `test`, puis exécuter `docs/features/foundation/plan.md` sur le Mac d'Antoine.
+- [ ] Relire les trois tranches de la première boucle : `docs/features/add-repo/`, `judge-source/`, `apply-proposal/`.
 - [ ] Avant l'import : confirmer que l'Impeccable du kit est bien `pbakaus/impeccable`.
 - [ ] Avant la tranche 2 : choisir le repo attaché à la tâche Claude.
 - [ ] Quand la boucle tourne : mettre à jour `project-lead` dans `nexxia-skills`, qui décrit encore l'ancien circuit.
