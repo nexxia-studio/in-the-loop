@@ -11,7 +11,7 @@ CLAUDE.md                      ← ≤ 100 lignes : contexte, stack, constitutio
 .claude/
   settings.json                ← permissions.deny (push --force, .env, db push) + hook prettier/eslint
   rules/                       ← règles chargées seulement quand un fichier du chemin est touché
-    supabase.md                   supabase/**, *.sql
+    database.md                   drizzle/**, src/db/**, *.sql
     frontend.md                   src/**, app/**
     tests.md                      *.test.*, e2e/**
     seo-vitrine.md                src/pages/**, public/** : metas, JSON-LD local, sitemap, llms.txt, Lighthouse

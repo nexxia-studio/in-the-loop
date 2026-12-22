@@ -3,7 +3,7 @@
 Dernière mise à jour : 2026-12-22
 
 ## En deux lignes
-Veille tech automatique qui transforme vidéos et repos en améliorations des skills Claude d'Antoine. Cadrage fait, architecture à faire.
+Veille tech automatique qui transforme vidéos et repos en améliorations des skills Claude d'Antoine. Cadrage fait, architecture décidée.
 
 ## Phases
 
@@ -12,7 +12,7 @@ Veille tech automatique qui transforme vidéos et repos en améliorations des sk
 | 1. Cadrage | fait | PRODUCT.md, docs/glossary.md | Validé par Antoine le 22/12 |
 | 2. Validation (bloquante) | reportée : outil perso | docs/customer.md, docs/experiments.md, docs/offer.md | À reprendre si le produit est vendu |
 | 3. Marque | reportée : outil perso | docs/positioning.md | Nom de travail « In the Loop », non vérifié (domaine, marques) |
-| 4. Architecture (bloquante) | à faire | docs/architecture.md, docs/decisions/ | |
+| 4. Architecture (bloquante) | fait | docs/architecture.md, docs/decisions/ | Choix d'Antoine le 22/12, validés à la fusion de la PR |
 | 5. Juridique | reportée : outil perso | docs/legal.md | |
 | 6. Design | à faire | DESIGN.md | Charte propre ; sous-skills UX, web design et front-end à écrire avant |
 | 7. Socle | à faire | docs/handoff.md | |
@@ -39,19 +39,25 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 | 2026-12-22 | 1 | Articles, suggestions de repos, notifications, prospection en V2 | Prouver d'abord la boucle YouTube + GitHub manuel |
 | 2026-12-22 | 1 | Vocabulaire : « channel » pour ce qu'on suit, « source » pour ce qu'on repère | Choix d'Antoine ; « trouvaille » écarté |
 | 2026-12-22 | 1 | Charte différente de BeMyBrain | Faire tourner les skills de design et d'UX |
+| 2026-12-22 | 4 | Une tâche planifiée Claude lit et juge, sans connecteur (ADR-001) | Aucun coût en plus de l'abonnement |
+| 2026-12-22 | 4 | Next.js, Drizzle, Neon, Vercel (ADR-002) | Limite Supabase atteinte, même socle que BeMyBrain |
+| 2026-12-22 | 4 | Détection par l'API YouTube officielle (ADR-003) | Garder les 10 requêtes pour lire |
+| 2026-12-22 | 4 | Skills lus sur GitHub, jamais modifiés par l'app (ADR-004) | Rien n'est greffé sans Antoine |
 
 ## En attente de preuve
 | Expérience | Seuil fixé | Qui | Pour quand |
 | --- | --- | --- | --- |
 
 ## Prochaines actions
-- [ ] Phase 4 : qui lit et résume les vidéos (tâche planifiée Claude ou API), quota du connecteur YouTube, stack, modèle de données.
-- [ ] Recevoir les skills externes d'Antoine pour les sous-skills UX, web design et front-end.
+- [ ] Phase 6 : recevoir les skills externes d'Antoine pour les sous-skills UX, web design et front-end, puis écrire la charte.
+- [ ] Phase 7 : adapter à Neon et Drizzle ce que le kit écrit encore pour Supabase (agents `explorer`, `reviewer`, `security-auditor`, règles `frontend` et `tests`, modèle de plan, `settings.json`).
+- [ ] Phase 7 : Antoine crée la clé Google pour l'API YouTube.
+- [ ] Créer l'équipe Linear « In the Loop » et y reporter les décisions.
 
 ## Repères
 - Repo (créé depuis le kit) : nexxia-studio/in-the-loop
-- Stack retenue : à décider en phase 4
+- Stack retenue : Next.js, Drizzle, Neon, Vercel
 - Linear (équipe) : à créer
 - Production : —
-- Base de données : —
+- Base de données : Neon, projet à créer au socle
 - Artifact d'origine : https://claude.ai/artifact/RKuoecTzEFkqUBp9JzTrGZ
