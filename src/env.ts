@@ -1,3 +1,5 @@
+import "server-only";
+
 import { z } from "zod";
 
 // Seules les variables lues par le code présent : en ajouter une ici avec son premier lecteur.
