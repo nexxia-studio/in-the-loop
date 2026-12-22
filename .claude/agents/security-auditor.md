@@ -35,7 +35,7 @@ La base n'a pas de RLS (ADR-002) : rien ne rattrape un filtre oublié dans le co
 ### Secrets et config
 - Aucun secret en dur. `.env*` et `.neon` dans `.gitignore`. Aucun secret dans une variable `NEXT_PUBLIC_*`, qui part dans le navigateur.
 - Les modules qui lisent un secret ou la base portent `import "server-only"`.
-- Adresses de production dans Vercel seulement. Previews et tests ont les leurs.
+- Adresse de production du rôle limité dans Vercel seulement, celle du rôle propriétaire nulle part hors de la console Neon. Tests et previews utilisent la branche de test.
 
 ## Outils (branche de test uniquement)
 - `pnpm exec drizzle-kit check` avant de conclure, et lecture du SQL généré : colonne supprimée, `NOT NULL` sans valeur par défaut, clé étrangère sans `account_id`.

@@ -49,6 +49,9 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 | 2026-12-22 | 6 | Charte « le branchement » : fond vert uni, verre crème pour ce qui est à greffer, pêche réservé à « à greffer » | Choix d'Antoine ; le tri se voit avant de lire |
 | 2026-12-22 | 6 | La charte s'écrit avant les sous-skills de design | Les sous-skills partent des règles de la charte |
 | 2026-12-22 | 6 | Les sous-skills de design vivent d'abord dans ce repo | Les essayer sur de vrais écrans avant de les étendre aux autres projets |
+| 2026-12-22 | 7 | Migrations en production lancées par Antoine (ADR-005) | Neon gratuit ne protège pas la branche de production |
+| 2026-12-22 | 7 | Une seule branche de test pour les tests et les previews (ADR-005) | Une branche par preview copierait les données de production |
+| 2026-12-22 | 7 | Connexion par e-mail et mot de passe, inscription fermée (ADR-006) | Neon sait fermer l'inscription dans ce mode |
 
 ## En attente de preuve
 | Expérience | Seuil fixé | Qui | Pour quand |
@@ -61,7 +64,7 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 - [ ] Quand la boucle tourne : mettre à jour `project-lead` dans `nexxia-skills`, qui décrit encore l'ancien circuit.
 - [ ] Après les quatre écrans : corriger les trois sous-skills de design selon l'essai, puis les copier dans `nexxia-skills`.
 - [x] Phase 7 : adapter à Neon et Drizzle ce que le kit écrivait encore pour Supabase (fait le 22/12).
-- [ ] Phase 7 : Antoine tranche qui applique les migrations en production et le mode de connexion.
+- [x] Phase 7 : trancher les migrations en production, la base des previews et la connexion (ADR-005 et ADR-006, 22/12).
 - [ ] Phase 7 : créer le projet Neon (Francfort), sa branche de test et le projet Vercel.
 - [ ] Phase 7 : poser les garde-fous que les règles supposent (rôle limité, import de la base interdit hors `src/db/`, test de structure, test à deux comptes).
 - [ ] Phase 7 : Antoine crée la clé Google pour l'API YouTube.

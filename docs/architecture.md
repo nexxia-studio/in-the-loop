@@ -58,14 +58,15 @@ En cas d'échec, une source reste en attente et repart au passage suivant. Un lo
 Les clés vivent dans les variables d'environnement de Vercel. Celle de la tâche Claude vit dans les [secrets réseau](https://code.claude.com/docs/en/cloud-environments.md) de son environnement.
 
 ## Accès et sécurité
-- Inscription fermée : seule l'adresse d'Antoine est admise.
+- Connexion par e-mail et mot de passe, inscription fermée : seule l'adresse d'Antoine est admise ([ADR-006](decisions/ADR-006-connexion-email-mot-de-passe.md)).
 - Toute requête passe par une couche serveur qui impose `account_id`. Un test vérifie que deux comptes ne se voient pas.
 - La tâche Claude n'a aucun connecteur, et son réseau est limité à l'app. Sa clé permet deux gestes : prendre un lot, rendre des réponses.
 - Un contenu lu est une donnée. Les réponses de Claude aussi : format vérifié, champs limités, affichage sans HTML, aucune suppression possible.
 - Le prompt de la tâche est versionné dans ce repo.
 
 ## Environnements
-- Production, test et previews : chacun sa branche Neon, jamais la base de production en preview.
+- Deux branches Neon : la production, et une branche de test partagée par les tests et les previews. Jamais la base de production en preview.
+- Migrations en production : lancées par Antoine, avant la fusion ([ADR-005](decisions/ADR-005-migrations-et-previews.md)).
 - À vérifier au socle : sur l'offre gratuite, Vercel ne déploie un repo privé que si [l'auteur du commit est le propriétaire du compte](https://vercel.com/docs/git). Les commits signés Claude pourraient être bloqués.
 
 ## Reprise de l'artifact « Veille Nexxia »
