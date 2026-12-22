@@ -15,7 +15,7 @@ Veille tech automatique qui transforme vidéos et repos en améliorations des sk
 | 4. Architecture (bloquante) | fait | docs/architecture.md, docs/data-model.md, docs/decisions/ | Choix d'Antoine le 22/12, validés à la fusion de la PR |
 | 5. Juridique | reportée : outil perso | docs/legal.md | |
 | 6. Design | fait | DESIGN.md, .claude/skills/ | Charte et sous-skills `nexxia-ux`, `nexxia-web-design`, `nexxia-front-end` validés par Antoine le 22/12 |
-| 7. Socle | à faire | docs/handoff.md | |
+| 7. Socle | en cours | docs/handoff.md | Kit adapté à Neon et Drizzle ; app, base et hébergement à créer |
 | 8. Modules | à faire | docs/modules/, docs/features/ | |
 | 9. Lancement | à faire | docs/launch.md | |
 | 10. Mesure | à faire | docs/metrics.md | |
@@ -60,7 +60,10 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 - [ ] Avant la tranche 2 : choisir le repo attaché à la tâche Claude.
 - [ ] Quand la boucle tourne : mettre à jour `project-lead` dans `nexxia-skills`, qui décrit encore l'ancien circuit.
 - [ ] Après les quatre écrans : corriger les trois sous-skills de design selon l'essai, puis les copier dans `nexxia-skills`.
-- [ ] Phase 7 : adapter à Neon et Drizzle ce que le kit écrit encore pour Supabase (agents `explorer`, `reviewer`, `security-auditor`, règles `frontend` et `tests`, modèle de plan, `settings.json`).
+- [x] Phase 7 : adapter à Neon et Drizzle ce que le kit écrivait encore pour Supabase (fait le 22/12).
+- [ ] Phase 7 : Antoine tranche qui applique les migrations en production et le mode de connexion.
+- [ ] Phase 7 : créer le projet Neon (Francfort), sa branche de test et le projet Vercel.
+- [ ] Phase 7 : poser les garde-fous que les règles supposent (rôle limité, import de la base interdit hors `src/db/`, test de structure, test à deux comptes).
 - [ ] Phase 7 : Antoine crée la clé Google pour l'API YouTube.
 - [ ] Créer l'équipe Linear « In the Loop » et y reporter les décisions.
 

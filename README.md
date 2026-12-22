@@ -9,7 +9,7 @@ Ce kit s'ajoute **par-dessus** des outils externes : superpowers (workflow), Imp
 ```
 CLAUDE.md                      ← ≤ 100 lignes : contexte, stack, constitution, workflow, imports
 .claude/
-  settings.json                ← permissions.deny (push --force, .env, db push) + hook prettier/eslint
+  settings.json                ← permissions : push --force, .env, drizzle-kit push et suppressions Neon refusés, migrations confirmées + hook prettier/eslint
   rules/                       ← règles chargées seulement quand un fichier du chemin est touché
     database.md                   drizzle/**, src/db/**, *.sql
     frontend.md                   src/**, app/**
@@ -19,7 +19,7 @@ CLAUDE.md                      ← ≤ 100 lignes : contexte, stack, constitutio
     explorer.md                   analyse de l'existant (lecture seule, haiku, Graphify si présent)
     implementer.md                une tâche du plan, TDD, échelle de simplicité, commit sur la branche
     reviewer.md                   review en 2 passes : spec puis qualité (+ anti-slop si UI)
-    security-auditor.md           RLS, tenant, paiements, secrets — base locale uniquement
+    security-auditor.md           isolation des comptes, accès, paiements, secrets — branche Neon de test uniquement
     qa-tester.md                  scénarios dans un vrai navigateur (Playwright CLI)
     scribe.md                     met à jour docs/ (handoff, gotchas, ADR)
   skills/                      ← commandes slash et skills
@@ -91,7 +91,7 @@ CLAUDE.md déjà long ? Le ranger dans `docs/legacy-claude.md`, repartir du mod�
 
 ### 3. Adapter les crochets `[…]`
 - `CLAUDE.md` : nom, une seule ligne de stack (SaaS / vitrine / mobile), commandes pnpm, clé tenant.
-- `.claude/rules/` : supprimer `supabase.md` sur un site vitrine, `seo-vitrine.md` sur une app ; `frontend.md` a une note d'adaptation en tête.
+- `.claude/rules/` : supprimer `database.md` sur un site vitrine, `seo-vitrine.md` sur une app ; `frontend.md` est écrit pour Next.js, à adapter pour Astro ou Expo.
 - `.gitignore` : fusionner avec celui du repo si un existe déjà.
 - `docs/architecture.md` : « Remplis docs/architecture.md à partir du code » à l'agent `explorer`.
 - `docs/gotchas.md` : supprimer les lignes qui ne s'appliquent pas.
@@ -134,6 +134,7 @@ Dans le repo : `graphify install` puis `/graphify .` dans Claude Code (voir le R
 - Une session = une feature ; `/clear` entre deux features. Deux corrections ratées sur le même point → `/clear`, reformuler, repartir de la spec.
 - `/context` quand ça ralentit : si CLAUDE.md + imports dépassent ~15 % de la fenêtre, quelque chose a grossi qui ne devrait pas.
 - Les agents « lecture seule » le sont par convention écrite, pas par restriction d'outil (Claude Code n'applique pas les patterns `Bash(...)` dans `tools:`). Les commandes destructives sont bloquées pour tous dans `settings.json` → `permissions.deny`.
+- Ces refus lisent le texte de la commande : ils arrêtent une erreur, pas un contournement. La vraie barrière est l'absence des adresses de production sur la machine. `mcp__*eon__…` vise le connecteur Neon, avec ou sans majuscule.
 
 ## Ce que le hook fait
 Après chaque `Edit`/`Write` sur un `.ts/.tsx/.js/.jsx/.astro` : Prettier puis ESLint `--fix`. Si ESLint échoue, les 20 dernières lignes remontent à Claude comme feedback. Rien au `Stop` : `/handoff` reste à ta main.

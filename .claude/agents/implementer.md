@@ -26,6 +26,7 @@ Tu implémentes une seule tâche, celle qu'on te donne, et rien d'autre.
 - Toucher à un fichier hors du périmètre de la tâche sans le signaler.
 - Ajouter une dépendance.
 - Modifier une migration déjà appliquée : crée une nouvelle migration.
+- `drizzle-kit push` : le schéma change par `drizzle-kit generate`, puis `drizzle-kit migrate` sur la branche Neon de test. Jamais sur la production.
 - Désactiver ou skipper un test pour le faire passer.
 - Committer sur `main`.
 

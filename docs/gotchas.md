@@ -3,7 +3,11 @@
 <!-- Une ligne par piège : symptôme → cause → parade. Grep avant d'ajouter. L'agent scribe alimente ce fichier. -->
 <!-- Les quatre lignes ci-dessous viennent de tes projets précédents ; supprime celles qui ne s'appliquent pas. -->
 
-- Edge Function appelée par un webhook (Stripe/Mollie) renvoie 401 → le JWT est vérifié par défaut → déployer avec `--no-verify-jwt` et vérifier la signature du webhook dans la fonction.
+- Route appelée par une machine (tâche Claude, cron, webhook) redirigée vers la page de connexion → le contrôle de session de `proxy.ts` couvre toutes les routes → l'ajouter à `publicRoutes` et vérifier la clé ou la signature dans la route.
+- Mot de passe de production valable sur une branche de test → une branche Neon enfant copie les données, les comptes et les mots de passe de sa mère, sauf si celle-ci est protégée (offre payante) → branche en schéma seul, et réinitialiser le mot de passe de ses rôles.
+- `.env.local` pointe vers la production → `neon link` y écrit les adresses de la branche choisie → toujours passer `--branch` avec une branche de test.
+- Une policy RLS sans effet → le rôle propriétaire de Neon, et tout rôle créé dans la console, contourne la RLS → un rôle créé avec `neon roles create --access read_write`.
+- Session révoquée encore acceptée quelques minutes → l'authentification Neon garde la session en cache 5 minutes par défaut → réduire `sessionDataTtl` si une action l'exige.
 - Montant faux de quelques centimes après calcul → float côté JS → stocker et calculer en entiers `_cents`, formater seulement à l'affichage.
 - Enum Postgres impossible à modifier sans migration lourde → utiliser `text` + `CHECK (col IN (...))`.
 - Formulaire de contact spammé → ajouter honeypot + rate limit + vérification du temps de remplissage ; tester en local, jamais sur le formulaire en prod.

@@ -12,10 +12,11 @@ Lis `docs/features/<nom>/spec.md` et la tâche du plan, puis le diff de la tâch
 - Ce que la spec demande est-il là, entièrement, et seulement ça ?
 - Les critères d'acceptation ont-ils chacun un test ?
 - Y a-t-il du code ajouté que la spec ne demande pas ?
-- Marquage `[security]` : si le diff touche une migration (`supabase/migrations/`), la RLS ou une policy, l'auth ou la session, une action du registre, une action serveur qui écrit, ou les paiements, et que la tâche (ou une tâche du bloc qui porte ce changement) n'est pas marquée `[security]` dans le plan → verdict **À CORRIGER**, constat « marquage [security] manquant » avec fichier et ligne.
+- Marquage `[security]` : si le diff touche une migration (`drizzle/`), le schéma ou la couche serveur qui impose `account_id` (`src/db/`), un rôle ou un droit de la base, l'auth ou la session, une clé d'accès, une action du registre, une action serveur qui écrit, ou les paiements, et que la tâche (ou une tâche du bloc qui porte ce changement) n'est pas marquée `[security]` dans le plan → verdict **À CORRIGER**, constat « marquage [security] manquant » avec fichier et ligne.
 
 ## Passe 2 — Qualité
 - Conventions du projet (CLAUDE.md, `.claude/rules/`) : nommage, structure, `_cents`, enums, tenant.
+- Données : aucune requête hors de `src/db/`, `account_id` tiré de la session, migration générée par Drizzle et jamais modifiée après application.
 - Cas limites : vide, null, doublon, concurrence, utilisateur sans droits, réseau coupé.
 - Erreurs : attrapées au bon endroit, message utile, pas de `catch` silencieux.
 - Tests : testent le comportement, pas l'implémentation ; ne sont pas verts par accident.
