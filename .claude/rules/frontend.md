@@ -6,11 +6,13 @@ paths:
 ---
 # Règles frontend
 
-<!-- Écrit pour le profil React + Vite + Supabase. Pour Astro (site vitrine) : garder UI, montants, états, mobile, supprimer TanStack/Supabase. Pour Expo : remplacer Tailwind/shadcn par les composants RN du projet. -->
+<!-- Écrit pour Next.js (App Router) + Drizzle + Neon. Accès à la base : règles dans database.md. -->
 
-- Composants : fonction nommée, props typées explicitement, un composant par fichier, nom de fichier = nom du composant en PascalCase.
-- Données serveur : TanStack Query uniquement (`useQuery` / `useMutation`), clés de query centralisées dans `src/lib/queryKeys.ts`. Pas de `useEffect` + `fetch`.
-- Supabase côté client : via `src/lib/supabase.ts`, jamais instancié ailleurs. Types générés depuis `src/types/database.ts`, pas de `any`.
+- Composants : fonction nommée, props typées explicitement, un composant par fichier, nom de fichier = nom du composant en PascalCase. Exception : les fichiers imposés par Next.js (`page.tsx`, `layout.tsx`, `route.ts`…).
+- Lecture : dans un composant serveur, par une fonction de la couche serveur (`src/db/`). Pas de `useEffect` + `fetch`. TanStack Query seulement si un plan le justifie.
+- Écriture : par une action serveur. Chacune relit la session, valide ses entrées par schéma, puis passe par la couche serveur. Une action serveur est une porte publique : la page qui l'appelle ne la protège pas.
+- Aucun accès à la base depuis le navigateur : le client Drizzle est créé une seule fois dans `src/db/`, sous `import "server-only"`. Types déduits du schéma Drizzle, pas de `any`.
+- Un composant client ne reçoit que les champs qu'il affiche. Aucun secret dans une variable `NEXT_PUBLIC_*`.
 - UI : shadcn/ui + Tailwind. Couleurs, polices, espacements : tokens définis dans DESIGN.md et déclarés dans `@theme` (Tailwind v4), jamais de valeur arbitraire en dur (`#36f1a6`, `mt-[13px]`).
 - Formulaires : react-hook-form + zod, le même schéma zod que côté serveur quand il existe.
 - Montants : stocker en cents, formater à l'affichage avec `formatCents()` (`src/lib/money.ts`), locale `fr-BE`.

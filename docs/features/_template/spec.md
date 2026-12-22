@@ -20,7 +20,8 @@
 
 ## Données et sécurité
 - Tables touchées : [liste] — nouvelles colonnes : [liste]
-- RLS : [quelle policy, quel filtre tenant]
+- Isolation : [quelles fonctions de la couche serveur, quelles clés étrangères composées avec `account_id`]
+- Accès : [session d'Antoine, clé de la tâche Claude, ou public et pourquoi]
 - Argent / paiement concerné : oui/non → `security-auditor` obligatoire
 
 ## UI

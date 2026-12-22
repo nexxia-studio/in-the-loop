@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.neon
 .playwright-cli/
 qa-screenshots/
 .claude/settings.local.json

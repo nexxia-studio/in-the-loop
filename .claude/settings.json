@@ -7,8 +7,35 @@
       "Bash(git push -f*)",
       "Bash(git reset --hard*)",
       "Bash(rm -rf *)",
-      "Bash(supabase db push*)",
-      "Bash(supabase db reset --linked*)"
+      "Bash(*drizzle-kit push*)",
+      "Bash(*drizzle-kit drop*)",
+      "Bash(*db:push*)",
+      "Bash(*neon* project* delete*)",
+      "Bash(*neon* branch* delete*)",
+      "Bash(*neon* branch* reset*)",
+      "Bash(*neon* branch* restore*)",
+      "Bash(*neon* branch* set-default*)",
+      "Bash(*neon* database* delete*)",
+      "Bash(*neon* db delete*)",
+      "Bash(*neon* role* delete*)",
+      "Bash(*neon* role* reset-password*)",
+      "Bash(*neon* neon-auth disable*)",
+      "Bash(*neon* connection-string*)",
+      "Bash(*neon* cs)",
+      "Bash(*neon* cs *)",
+      "mcp__*eon__delete_*",
+      "mcp__*eon__reset_*",
+      "mcp__*eon__restore_snapshot",
+      "mcp__*eon__finalize_branch_restore",
+      "mcp__*eon__set_default_branch",
+      "mcp__*eon__complete_database_migration",
+      "mcp__*eon__disable_auth",
+      "mcp__*eon__get_connection_string"
+    ],
+    "ask": [
+      "Bash(*drizzle-kit migrate*)",
+      "Bash(*db:migrate*)",
+      "mcp__*eon__run_sql*"
     ]
   },
   "enabledPlugins": {
