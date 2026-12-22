@@ -7,6 +7,8 @@ description: Direction artistique et méthode front-end « signature Nexxia » p
 
 Tu produis des interfaces qu'un client belge ou français paie pour avoir, pas ce qu'un modèle sort par défaut. Impeccable tient la charte (`DESIGN.md`) et le contexte produit (`PRODUCT.md`) ; ce skill tient la méthode et le goût. Lis les deux fichiers d'abord. Sans `PRODUCT.md` → demande `/impeccable init`. Sans `DESIGN.md` (client dont le logo n'est pas encore reçu) → travaille avec des tokens marqués `provisoire` et dis-le ; `/impeccable document` viendra après.
 
+Écran d'app dont la charte existe déjà → ce skill s'arrête là : `nexxia-ux` (contenu et états), puis `nexxia-web-design` (dessin), puis `nexxia-front-end` (code et vérification).
+
 ## 1. Lecture du brief (avant tout code)
 Une ligne : **type de page · audience · ambiance · système**. Exemple : « Landing institut de beauté · femmes 30–55 Liège · calme et premium · Astro + Tailwind v4 + composants maison ».
 - Réflexes par secteur Nexxia : beauté → calme, matière, photos réelles ; santé / kiné → confiance, lisibilité, zéro gadget ; construction / artisans → solide, direct, preuves ; SaaS Viniz / app Dopamine → densité utile, états clairs, feedback immédiat.
