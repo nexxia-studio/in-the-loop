@@ -37,7 +37,7 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 | 2026-12-21 | 1 | Repo et base séparés de BeMyBrain, importable plus tard | Le contenu de veille n'est pas fiable, il ne va pas dans la base de BeMyBrain |
 | 2026-12-22 | 1 | Veille tech seulement | Finance et santé n'alimentent aucun skill ; elles iront dans BeMyBrain |
 | 2026-12-22 | 1 | Articles, suggestions de repos, notifications, prospection en V2 | Prouver d'abord la boucle YouTube + GitHub manuel |
-| 2026-12-22 | 1 | Vocabulaire : « chaîne » pour ce qu'on suit, « source » pour ce qu'on repère | Choix d'Antoine ; « trouvaille » écarté |
+| 2026-12-22 | 1 | Vocabulaire : « channel » pour ce qu'on suit, « source » pour ce qu'on repère | Choix d'Antoine ; « trouvaille » écarté |
 | 2026-12-22 | 1 | Charte différente de BeMyBrain | Faire tourner les skills de design et d'UX |
 
 ## En attente de preuve

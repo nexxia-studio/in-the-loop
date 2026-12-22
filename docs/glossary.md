@@ -4,7 +4,7 @@ Un seul mot par chose. Ces mots servent partout : specs, tickets, tables, foncti
 
 | Terme | Dans le code | Définition | À ne pas dire |
 | --- | --- | --- | --- |
-| Chaîne | `channel` | Un compte suivi par la veille (YouTube aujourd'hui, d'autres flux plus tard) | source, feed |
+| Channel | `channel` | Un compte suivi par la veille (YouTube aujourd'hui, d'autres flux plus tard) | chaîne, feed |
 | Source | `source` | Une vidéo, un repo ou un article repéré, dont on peut tirer quelque chose pour un skill | trouvaille, ressource, item |
 | Catégorie | `category` | Un thème de la veille (skills IA, web design, UX, SEO…) | tag, usage |
 | Skill | `skill` | Un skill maison d'Antoine, suivi par la veille | — |
