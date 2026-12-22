@@ -1,6 +1,6 @@
 # In the Loop
 
-Une veille qui lit chaque matin ce que publient mes sources sur l'IA, Claude et les skills, le résume, et dit si ça vaut la peine de le greffer dans un de mes skills.
+Une veille qui lit chaque matin ce que publient mes chaînes sur l'IA, Claude et les skills, le résume, et dit si ça vaut la peine de le greffer dans un de mes skills.
 
 ## Le problème
 Aujourd'hui je repère un skill ou une vidéo, je demande à Claude ce qui est bon, et je greffe à la main dans mon skill. Ça marche, mais seulement quand j'ai le temps de chercher.
@@ -15,11 +15,11 @@ La tech seulement : IA, Claude, skills, automatisation, web design, UX, front-en
 Que la veille débouche sur des skills améliorés, pas sur une bibliothèque qu'on ne relit pas.
 
 ## Première version
-- Reprise de l'artifact « Veille Nexxia » : sources, trouvailles, skills, et les ressources déjà rangées.
+- Reprise de l'artifact « Veille Nexxia » : chaînes, sources, skills, et les ressources déjà rangées.
 - Veille YouTube quotidienne : chaque nouvelle vidéo est lue, résumée et classée.
 - Ajout manuel de repos GitHub.
-- Pour chaque trouvaille reliée à un skill : un verdict « à greffer ou non », comparé au contenu actuel du skill, et une proposition de modification.
-- Un compteur par skill : « 3 trouvailles à greffer ».
+- Pour chaque source reliée à un skill : un verdict « à greffer ou non », comparé au contenu actuel du skill, et une proposition de modification.
+- Un compteur par skill : « 3 sources à greffer ».
 - Web responsive, pensé téléphone d'abord.
 
 ## Après, pas maintenant
