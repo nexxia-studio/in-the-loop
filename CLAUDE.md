@@ -1,11 +1,11 @@
-# [NOM DU PROJET]
+# In the Loop
 
 <!-- ≤ 100 lignes. Chaque ligne doit répondre oui à : « si je la retire, Claude se trompe ? » -->
 <!-- Le détail vit dans docs/ et .claude/rules/ (chargés à la demande), pas ici. -->
 
 ## Contexte
-- [Une phrase : ce que fait le produit, pour qui.]
-- Client / produit Nexxia : [Studio (site client) | Labs (produit)].
+- Veille tech automatique (IA, Claude, skills) qui transforme vidéos et repos en améliorations des skills d'Antoine. Détail : PRODUCT.md. Vocabulaire : docs/glossary.md.
+- Produit Nexxia Labs, outil perso. Avancement du parcours : docs/journey.md.
 - Langue : code et identifiants en anglais ; noms de tests, docs, commits et réponses en français.
 - Interlocuteur : Antoine, fondateur, profil technique. Pas d'explications de base, pas de jargon corporate.
 
@@ -45,11 +45,6 @@
 - Pièges connus : @docs/gotchas.md
 - Architecture : docs/architecture.md · Décisions : docs/decisions/ · Specs : docs/features/
 - Règles par zone de code : .claude/rules/ (chargées automatiquement selon le fichier touché)
-
-## SEO et visibilité IA [supprimer si app derrière login]
-- Méthode : skill `nexxia-seo` (se déclenche seul ; intentions → pages, contenu citable, local BE, mesure). Technique : `.claude/rules/seo-vitrine.md`. Requêtes et pages : `docs/seo/requetes.md` (obligatoire avant toute page).
-- Une page = une intention. Réponse directe sous chaque titre-question. Statistique ou superlatif sans source = bloqué. NAP unique dans `src/data/business.ts`.
-- Audit : `/seo-audit <url>` avant mise en ligne puis chaque trimestre. SEA et campagnes : hors kit (skill à part).
 
 ## Design
 - Charte : DESIGN.md (Impeccable). Contexte produit : PRODUCT.md. Méthode et goût : skill `nexxia-design` (se déclenche seul ; méthode, curseurs, sourcing, `references/anti-slop.md`). Ne jamais inventer une couleur ou une police hors DESIGN.md.
