@@ -1,9 +1,11 @@
-# Documentation — [NOM DU PROJET]
+# Documentation — In the Loop
 
 Index lu par Claude au démarrage (via `@docs/README.md` dans CLAUDE.md). Une ligne par fichier. Mis à jour par l'agent `scribe`.
 
 | Fichier | Contenu | Quand le lire |
 | --- | --- | --- |
+| `journey.md` | Suivi du parcours de création en dix phases | Début d'une session de cadrage |
+| `glossary.md` | Les mots du projet, un seul par chose | Avant une spec, un ticket, un nom de table |
 | `handoff.md` | État courant, dernière action, prochaine étape | Début de chaque session |
 | `gotchas.md` | Pièges connus : symptôme → cause → parade | Avant de coder, avant de déboguer |
 | `architecture.md` | Modules, tables, flux principaux, intégrations | Avant une spec, avant un changement de schéma |
