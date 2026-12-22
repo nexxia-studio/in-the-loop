@@ -1,0 +1,73 @@
+# Spec — Le socle
+
+**Créée le** : 2026-12-22 · **Statut** : brouillon, à valider par Antoine · **Plan** : `plan.md`
+
+Antoine ouvre l'app sur son téléphone, se connecte, et arrive sur un écran « Sources » vide. Derrière, tout ce que les règles du kit supposent existe et se vérifie.
+
+## Objectif
+Avoir une app en ligne, fermée et testée, sur laquelle la première tranche de la boucle (`repo-to-proposal`) peut se construire.
+
+## Hors périmètre
+- Ajouter une source, lire un repo, et toutes les tables autres que `account`.
+- La clé et les routes de la tâche Claude (tranche 2), le module YouTube, l'import de l'artifact.
+- Une page d'inscription, un second compte, la connexion par Google ou GitHub.
+- Un nom de domaine. L'adresse `vercel.app` suffit.
+
+## Critères d'acceptation
+
+### Se connecter
+- [ ] **A1.** Sans session, toute page renvoie vers la connexion. Après connexion, Antoine arrive sur « Sources ».
+- [ ] **A2.** Un mauvais e-mail et un mauvais mot de passe donnent le même message. La saisie de l'e-mail est conservée.
+- [ ] **A3.** Aucune inscription n'est possible, ni par un écran, ni par un appel direct à l'API.
+- [ ] **A4.** Une session valide dont l'adresse n'est pas celle admise est refusée côté serveur, et ne crée aucun compte.
+- [ ] **A5.** « Mot de passe oublié » envoie un code par e-mail et permet d'en choisir un nouveau. La réponse est la même si l'adresse est inconnue.
+- [ ] **A6.** Se déconnecter ramène à la connexion, et le retour arrière ne montre plus de contenu.
+- [ ] **A7.** La première connexion valide crée la ligne `account`. Les suivantes, même simultanées, n'en créent pas d'autre.
+
+### Écran d'accueil
+- [ ] **B1.** « Sources » affiche l'état vide de la charte et la barre à deux entrées, Sources et Skills. « Skills » a aussi son état vide.
+- [ ] **B2.** Couleurs, polices, rayons et espacements viennent de `DESIGN.md`, déclarés une seule fois. À 390 px, rien ne déborde.
+
+### Garde-fous
+- [ ] **C1.** Importer le client de la base hors de `src/db/` fait échouer `pnpm lint`.
+- [ ] **C2.** Un test lit le catalogue Postgres. Il échoue si une table métier n'a pas `account_id NOT NULL`, ou si une clé étrangère entre tables métier ne l'inclut pas. Il est lui-même prouvé sur deux tables fautives.
+- [ ] **C3.** L'app se connecte avec un rôle qui ne peut ni créer, ni modifier, ni supprimer une table. Un test le prouve.
+- [ ] **C4.** Les tests refusent de démarrer sans adresse de base, ou si la base n'est pas marquée comme base de test.
+- [ ] **C5.** Une variable d'environnement absente arrête l'app avec son nom, sans jamais afficher sa valeur.
+
+### En ligne
+- [ ] **D1.** La production utilise la branche Neon `production`, les previews la branche `test`.
+- [ ] **D2.** Chaque PR lance lint, typage et tests sans base. Une PR rouge se voit.
+
+## Scénarios utilisateur (joués par /qa)
+Tous sur la branche de test, à 390 px.
+
+1. **Connexion.** Antoine ouvre `/skills` sans session, arrive à la connexion, se connecte, voit un écran vide avec la barre.
+2. **Refus.** Mauvais mot de passe, puis adresse inconnue : même message.
+3. **Intrus.** Un second utilisateur, créé dans Neon sur la branche de test, se connecte : accès refusé, aucune ligne `account` en plus.
+4. **Mot de passe oublié.** Code reçu, nouveau mot de passe, connexion.
+5. **Déconnexion.** Retour arrière après déconnexion : aucun contenu.
+
+## Données et sécurité
+- Table touchée : `account` (`id`, `auth_user_id` unique, `email`, `created_at`), selon [data-model.md](../../data-model.md).
+- Isolation : une fonction `requireAccount()` lit la session, vérifie l'adresse admise et rend le compte. Toute fonction de `src/db/` reçoit ce compte.
+- Accès : session d'Antoine partout, sauf la connexion et `/api/auth`.
+- Variables, posées à la main dans Vercel : `DATABASE_URL` (rôle limité), `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `ALLOWED_EMAIL`. Le rôle propriétaire n'y est jamais (ADR-005).
+- Argent / paiement concerné : non.
+
+## UI
+- Écrans : connexion, mot de passe oublié, Sources vide, Skills vide. Aucune maquette : la charte suffit, aperçu à valider pendant la tâche.
+- Contraintes DESIGN.md : fond uni, un seul bouton crème par écran, aucun pêche (rien n'est à greffer).
+
+## À vérifier pendant le socle
+Points que la documentation ne tranche pas. Chacun a un repli.
+
+| Point | Repli |
+| --- | --- |
+| Un utilisateur créé dans Neon sans mot de passe peut en poser un par « Mot de passe oublié » | Ouvrir l'inscription le temps d'un appel fait par Antoine, puis la fermer |
+| Fermer l'inscription bloque aussi l'appel direct à l'adresse Neon | Refuser la création par le webhook `user.before_create` |
+| La branche `test`, en schéma seul, reprend l'authentification | L'activer à part sur cette branche |
+| Les adresses changeantes des previews sont acceptées à la connexion | Jouer la QA sur une adresse de preview fixe |
+
+## Questions ouvertes
+- [ ] Les tests qui touchent la base tournent-ils aussi sur GitHub ? — à trancher par Antoine avant la tâche 9. Recommandation : non pour l'instant. Ils tournent sur son Mac avant chaque PR, et aucune adresse de base n'est confiée à GitHub.

@@ -15,7 +15,7 @@ Veille tech automatique qui transforme vidéos et repos en améliorations des sk
 | 4. Architecture (bloquante) | fait | docs/architecture.md, docs/data-model.md, docs/decisions/ | Choix d'Antoine le 22/12, validés à la fusion de la PR |
 | 5. Juridique | reportée : outil perso | docs/legal.md | |
 | 6. Design | fait | DESIGN.md, .claude/skills/ | Charte et sous-skills `nexxia-ux`, `nexxia-web-design`, `nexxia-front-end` validés par Antoine le 22/12 |
-| 7. Socle | en cours | docs/handoff.md | Kit adapté à Neon et Drizzle ; app, base et hébergement à créer |
+| 7. Socle | en cours | docs/features/foundation/ | Kit adapté, projet Neon créé ; spec et plan écrits, app à construire |
 | 8. Modules | à faire | docs/modules/, docs/features/ | |
 | 9. Lancement | à faire | docs/launch.md | |
 | 10. Mesure | à faire | docs/metrics.md | |
@@ -59,6 +59,7 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 | La veille améliore les skills | Sur 10 repos jugés et relus : 2 propositions greffées, 7 repos sans verdict faux | Antoine | Après la tranche 3 de la première boucle |
 
 ## Prochaines actions
+- [ ] Socle : créer la branche Neon `test`, puis exécuter `docs/features/foundation/plan.md` sur le Mac d'Antoine.
 - [ ] Avant l'import : confirmer que l'Impeccable du kit est bien `pbakaus/impeccable`.
 - [ ] Avant la tranche 2 : choisir le repo attaché à la tâche Claude.
 - [ ] Quand la boucle tourne : mettre à jour `project-lead` dans `nexxia-skills`, qui décrit encore l'ancien circuit.
@@ -75,5 +76,5 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 - Stack retenue : Next.js, Drizzle, Neon, Vercel
 - Linear (équipe) : à créer
 - Production : —
-- Base de données : Neon, projet à créer au socle
+- Base de données : Neon, projet `in-the-loop` (Francfort)
 - Artifact d'origine : https://claude.ai/artifact/RKuoecTzEFkqUBp9JzTrGZ
