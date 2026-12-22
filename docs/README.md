@@ -9,6 +9,7 @@ Index lu par Claude au démarrage (via `@docs/README.md` dans CLAUDE.md). Une li
 | `handoff.md` | État courant, dernière action, prochaine étape | Début de chaque session |
 | `gotchas.md` | Pièges connus : symptôme → cause → parade | Avant de coder, avant de déboguer |
 | `architecture.md` | Modules, tables, flux principaux, intégrations | Avant une spec, avant un changement de schéma |
+| `data-model.md` | Tables, états, règles de calcul, reprise de l'artifact | Avant une migration, une requête ou l'import |
 | `decisions/` | ADR : une décision structurante par fichier | Avant de proposer un choix déjà tranché |
 | `decisions/ADR-001-lecture-par-tache-claude.md` | Une tâche planifiée Claude lit et juge les sources | Avant de toucher à la lecture ou aux verdicts |
 | `decisions/ADR-002-stack-next-neon.md` | Next.js, Drizzle, Neon, Vercel | Avant tout choix technique |
