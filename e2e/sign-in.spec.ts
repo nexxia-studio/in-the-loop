@@ -65,6 +65,7 @@ test("mène au code puis refuse un mot de passe court et un code faux", async ({
     ),
   ).toBeVisible();
 
+  await expect(page.getByLabel("Code reçu par e-mail")).toBeFocused();
   await page.getByLabel("Code reçu par e-mail").fill("000000");
   await page.getByLabel("Nouveau mot de passe").fill("court");
   await page.getByRole("button", { name: "Changer le mot de passe" }).click();
@@ -82,6 +83,29 @@ test("mène au code puis refuse un mot de passe court et un code faux", async ({
   await page.getByRole("button", { name: "Demander un nouveau code" }).click();
   await expect(page.getByLabel("Adresse e-mail")).toHaveValue(
     "inconnu@example.com",
+  );
+});
+
+for (const path of ["/auth/sign-in", "/auth/reset-password"]) {
+  test(`garde la zone d'annonce présente quand elle est vide, sur ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+
+    // Masquée en `display: none`, elle n'annoncerait pas le premier message.
+    const zone = page.getByRole("main").locator('[aria-live="polite"]');
+    await expect(zone).toBeEmpty();
+    await expect(zone).not.toHaveCSS("display", "none");
+  });
+}
+
+test("prévient quand les autres sessions n'ont pas pu être fermées", async ({
+  page,
+}) => {
+  await page.goto("/auth/sign-in?changed=sessions-ouvertes");
+
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "Mot de passe changé, mais tes autres sessions n'ont pas pu être fermées. Refais « Mot de passe oublié » plus tard.",
   );
 });
 

@@ -41,7 +41,7 @@ export async function signIn(
     };
   }
 
-  // Durée plancher : le temps de réponse ne doit pas désigner l'adresse admise.
+  // Durée plancher : atténue l'écart de temps avec l'adresse admise, sans l'effacer.
   const [message] = await Promise.all([attempt(parsed.data), wait(800)]);
   if (message) return { email, message };
 

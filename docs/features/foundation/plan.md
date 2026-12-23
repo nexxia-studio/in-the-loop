@@ -47,10 +47,10 @@
 - [ ] **7. Écrire les écrans de connexion** [security]
   - Fichiers : `src/app/auth/sign-in/`, `src/app/auth/reset-password/`, `e2e/sign-in.spec.ts`
   - Test à écrire d'abord : `e2e/sign-in.spec.ts` — « donne le même message pour un mauvais e-mail et un mauvais mot de passe »
-  - Fini quand : A2, A3, A5 et A6 tenus. Aperçu à 390 px validé par Antoine. La page s'ouvre encore après expiration du cache de session (cookie `__Secure-neon-auth.local.session_data` supprimé, `session_token` gardé). Un intrus connecté ne tourne pas en boucle entre `/` et la connexion. A3 est prouvé par appel direct sur `/api/auth` et sur l'adresse Neon, inscription fermée.
+  - Fini quand : A2, A3, A5 et A6 tenus. Aperçu à 390 px validé par Antoine. La page s'ouvre encore après expiration du cache de session (cookie `__Secure-neon-auth.local.session_data` supprimé, `session_token` gardé). Un intrus connecté ne tourne pas en boucle entre `/` et la connexion. A3 est prouvé par appel direct sur l'adresse Neon, inscription fermée ; `/api/auth` répond 404.
   - Audit de la tâche 6 :
-    - A3 couvre `sign-up/email`, `sign-in/email-otp` et `sign-in/magic-link`, sur `/api/auth` et sur Neon.
-    - `/api/auth` n'admet que les chemins utilisés par les écrans, et répond 404 au reste.
+    - A3 couvre `sign-up/email`, `sign-in/email-otp` et `sign-in/magic-link` : sur Neon, et en 404 sur `/api/auth`.
+    - `/api/auth` n'est pas exposé : les écrans n'en utilisent aucun chemin.
     - Une session ouverte avant une réinitialisation ne marche plus après.
     - Des échecs répétés par un tiers ne bloquent pas Antoine (limite de tentatives).
     - L'écran de connexion ne suit aucune adresse de retour lue dans l'URL, et envoie en POST.

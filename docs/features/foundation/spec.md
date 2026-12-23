@@ -51,7 +51,8 @@ Tous sur la branche de test, à 390 px.
 ## Données et sécurité
 - Table touchée : `account` (`id`, `auth_user_id` unique, `email`, `created_at`), selon [data-model.md](../../data-model.md).
 - Isolation : une fonction `requireAccount()` lit la session, vérifie l'adresse admise et rend le compte. Toute fonction de `src/db/` reçoit ce compte.
-- Accès : session d'Antoine partout, sauf la connexion et `/api/auth`.
+- Accès : session d'Antoine partout, sauf la connexion et le mot de passe oublié. `/api/auth` n'est pas exposé et répond 404 : les écrans passent par des actions serveur.
+- Cache de session : 60 secondes. Une session d'un autre appareil peut rester acceptée jusqu'à 60 s après une fermeture de sessions.
 - Variables, posées à la main dans Vercel : `DATABASE_URL` (rôle limité), `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `ALLOWED_EMAIL`. Le rôle propriétaire n'y est jamais (ADR-005).
 - Argent / paiement concerné : non.
 
@@ -84,6 +85,8 @@ Tous sur la branche de test, à 390 px.
 | Code demandé, adresse connue ou non | « Si cette adresse a un compte, un code vient de partir. Regarde aussi les indésirables. » |
 | Code faux ou expiré | « Code incorrect ou expiré. Demande un nouveau code. » |
 | Mot de passe trop court | « Choisis au moins 8 caractères. » |
+| Mot de passe trop long | « Choisis 128 caractères au plus. » |
+| Mot de passe changé, autres sessions non fermées après deux essais | Sur la connexion, en attention : « Mot de passe changé, mais tes autres sessions n'ont pas pu être fermées. Refais « Mot de passe oublié » plus tard. » |
 | Trop d'essais, service injoignable | Les mêmes textes qu'à la connexion |
 
 ### Se déconnecter
@@ -102,9 +105,15 @@ Points que la documentation ne tranche pas. Chacun a un repli.
 Réponses au 23/12/2026 (tâche 6) :
 
 1. **Mot de passe d'un utilisateur qui n'en a pas** — à confirmer en tâche 7. Lu seulement : dans Better Auth 1.7.31 installé avec l'app, la réinitialisation (code ou lien) crée le mot de passe quand le compte n'en a pas. La version servie par Neon n'est pas connue. L'utilisateur d'Antoine existe sur `test`, sans mot de passe. L'app exige aussi une adresse vérifiée : la tâche 7 doit confirmer que la réinitialisation par code la vérifie côté Neon (lu dans Better Auth, non éprouvé ; la réinitialisation par lien ne le fait pas).
-2. **Appel direct une fois l'inscription fermée** — non testé : l'inscription est encore ouverte sur `test`. À confirmer quand elle sera fermée, sur l'adresse Neon et sur `/api/auth`, qui relaie aussi l'inscription. Tant qu'elle est ouverte, n'importe qui peut créer un utilisateur ; l'app le refuse sur son adresse e-mail.
+2. **Appel direct une fois l'inscription fermée** — non testé : l'inscription est encore ouverte sur `test`. À confirmer quand elle sera fermée, sur l'adresse Neon : c'est là que A3 se prouve. `/api/auth` répond 404 à tout. Tant que l'inscription est ouverte, n'importe qui peut créer un utilisateur ; l'app le refuse sur son adresse e-mail.
 3. **Authentification de la branche `test`** — observé le 23/12 : aucune sans activation à part. La production n'en avait pas non plus, donc la reprise par copie de schéma n'est pas prouvée. Le schéma `neon_auth` est inaccessible au rôle `app`.
 4. **Adresses de preview** — d'après la documentation Neon, non testé : les domaines de confiance sont réglés par branche, un joker n'est admis que comme premier label entier. Ne jamais ajouter `https://*.vercel.app` : ajouter à l'identique une adresse de preview fixe. La même liste filtre l'en-tête `Origin` à la connexion. `localhost` est autorisé d'office sur `test`.
+
+## Risques ouverts
+- **À trancher par Antoine.** Un tiers qui connaît l'adresse admise peut consommer ses essais : tous les appels partent de l'adresse IP du serveur. Les messages « Trop d'essais » (429) et « La connexion ne répond pas » (5xx), ou la durée de réponse, peuvent aussi désigner cette adresse, car les autres ne sont jamais envoyées à Neon.
+
+## Conditions de /qa
+- Le scénario 5 (retour arrière après déconnexion) se joue avec une vraie session : aucun test automatique ne se connecte.
 
 ## Questions ouvertes
 - [ ] Les tests qui touchent la base tournent-ils aussi sur GitHub ? — à trancher par Antoine avant la tâche 9. Recommandation : non pour l'instant. Ils tournent sur son Mac avant chaque PR, et aucune adresse de base n'est confiée à GitHub.

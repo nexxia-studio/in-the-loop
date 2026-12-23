@@ -17,7 +17,8 @@ vi.mock("@/auth/server", () => ({
 }));
 vi.mock("@/auth/revoke-sessions", () => ({ revokeAllSessions }));
 vi.mock("@/auth/session-cookies", () => ({ clearSessionCookies }));
-vi.mock("node:timers/promises", () => ({ setTimeout: async () => {} }));
+const wait = vi.hoisted(() => vi.fn(async (ms: number) => void ms));
+vi.mock("node:timers/promises", () => ({ setTimeout: wait }));
 
 const sent =
   "Si cette adresse a un compte, un code vient de partir. Regarde aussi les indésirables.";
@@ -48,6 +49,7 @@ describe("resetPassword", () => {
     changePassword.mockReset().mockResolvedValue(ok);
     revokeAllSessions.mockReset().mockResolvedValue(true);
     clearSessionCookies.mockReset();
+    wait.mockClear();
   });
 
   it("répond pareil que l'adresse soit admise ou non, et n'envoie un code qu'à l'admise", async () => {
@@ -146,6 +148,62 @@ describe("resetPassword", () => {
 
     expect(result).toEqual({ step: "code", email, message });
     expect(revokeAllSessions).not.toHaveBeenCalled();
+  });
+
+  it("refuse un mot de passe de plus de 128 caractères sans appeler Neon", async () => {
+    const result = await resetPassword(
+      start,
+      change("antoine@exemple.test", "123456", "a".repeat(129)),
+    );
+
+    expect(result.errors).toEqual({
+      password: "Choisis 128 caractères au plus.",
+    });
+    expect(changePassword).not.toHaveBeenCalled();
+  });
+
+  const submit = () =>
+    resetPassword(
+      start,
+      change("antoine@exemple.test", "123456", "assez-long"),
+    );
+
+  it.each([
+    ["échoue", () => revokeAllSessions.mockResolvedValue(false)],
+    [
+      "est rejetée",
+      () => revokeAllSessions.mockRejectedValue(new Error("détail")),
+    ],
+  ])(
+    "le dit à l'écran quand la fermeture des sessions %s deux fois",
+    async (_, fail) => {
+      fail();
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      const result = submit();
+
+      await expect(result).rejects.toMatchObject({
+        digest: expect.stringContaining(
+          ";/auth/sign-in?changed=sessions-ouvertes;",
+        ),
+      });
+      expect(revokeAllSessions).toHaveBeenCalledTimes(2);
+      expect(wait).toHaveBeenCalledWith(10_000);
+      expect(clearSessionCookies).toHaveBeenCalled();
+      log.mockRestore();
+    },
+  );
+
+  it("réessaie une fois, après 10 secondes, et annonce la réussite", async () => {
+    revokeAllSessions.mockResolvedValueOnce(false);
+
+    const result = submit();
+
+    await expect(result).rejects.toMatchObject({
+      digest: expect.stringContaining(";/auth/sign-in?changed=1;"),
+    });
+    expect(revokeAllSessions).toHaveBeenCalledTimes(2);
+    expect(wait).toHaveBeenCalledWith(10_000);
   });
 
   it("revient à l'étape 1 avec l'adresse gardée", async () => {

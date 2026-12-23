@@ -47,7 +47,10 @@ const change = z.object({
     .string()
     .transform((code) => code.replace(/\s/g, ""))
     .pipe(z.string().min(1, messages.wrongCode)),
-  password: z.string().min(8, messages.shortPassword),
+  password: z
+    .string()
+    .min(8, messages.shortPassword)
+    .max(128, messages.longPassword),
 });
 
 // L'état précédent vient du navigateur : rien n'en est lu, tout est dans le formulaire.
@@ -69,7 +72,8 @@ async function requestCode(email: string): Promise<ResetState> {
     return { step: "email", email, errors: { email: messages.missingEmail } };
   }
 
-  // Même durée et même réponse que l'adresse soit admise ou non.
+  // Même réponse quand tout va bien, et une durée plancher qui atténue l'écart sans l'effacer :
+  // voir le risque ouvert dans la spec.
   const [message] = await Promise.all([sendCode(parsed.data), wait(800)]);
   if (message) return { step: "email", email, message };
 
@@ -115,16 +119,20 @@ async function changePassword(
   ]);
   if (message) return { step: "code", email: parsed.data.email, message };
 
-  // Une session ouverte avant le changement ne doit plus marcher.
-  const revoked = await revokeAllSessions({
-    email: parsed.data.email,
-    password,
-  }).catch(() => false);
-  if (!revoked) {
-    console.error("Sessions non fermées après un changement de mot de passe.");
-  }
+  const closed = await closeSessions({ email: parsed.data.email, password });
   await clearSessionCookies();
-  redirect("/auth/sign-in?changed=1");
+  redirect(`/auth/sign-in?changed=${closed ? "1" : "sessions-ouvertes"}`);
+}
+
+// Une session ouverte avant le changement ne doit plus marcher. Deux essais au plus, espacés
+// des 10 secondes que Neon demande après un refus pour excès d'essais.
+async function closeSessions(credentials: { email: string; password: string }) {
+  const attempt = () => revokeAllSessions(credentials).catch(() => false);
+  if (await attempt()) return true;
+  await wait(10_000);
+  if (await attempt()) return true;
+  console.error("Sessions non fermées après un changement de mot de passe.");
+  return false;
 }
 
 // La réinitialisation par code, et non par lien : elle seule vérifie l'adresse chez Neon.

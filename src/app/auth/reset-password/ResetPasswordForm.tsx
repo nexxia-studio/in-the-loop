@@ -77,6 +77,8 @@ export function ResetPasswordForm() {
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
+            // Le champ apparaît avec l'étape 2 : le focus y va.
+            autoFocus
             required
             error={state.errors?.code}
           />
@@ -87,7 +89,6 @@ export function ResetPasswordForm() {
             autoComplete="new-password"
             required
             minLength={8}
-            maxLength={128}
             error={state.errors?.password}
           />
           {/* Premier bouton d'envoi du formulaire : c'est lui que déclenche la touche Entrée. */}

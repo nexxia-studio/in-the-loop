@@ -6,11 +6,14 @@ export const messages = {
   unreachable: "La connexion ne répond pas. Vérifie ton réseau et réessaie.",
   codeSent:
     "Si cette adresse a un compte, un code vient de partir. Regarde aussi les indésirables.",
+  sessionsLeftOpen:
+    "Mot de passe changé, mais tes autres sessions n'ont pas pu être fermées. Refais « Mot de passe oublié » plus tard.",
   wrongCode: "Code incorrect ou expiré. Demande un nouveau code.",
   passwordChanged: "Mot de passe changé. Connecte-toi.",
   missingEmail: "Écris ton adresse e-mail.",
   missingPassword: "Écris ton mot de passe.",
   shortPassword: "Choisis au moins 8 caractères.",
+  longPassword: "Choisis 128 caractères au plus.",
 };
 
 // Le texte d'une panne ou d'un excès d'essais ; rien pour un simple refus.

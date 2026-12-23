@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { messages } from "@/auth/messages";
+import { Alert } from "@/components/Alert";
 import { Notice } from "@/components/Notice";
 
 import { SignInForm } from "./SignInForm";
@@ -20,7 +21,12 @@ export default async function SignInPage({
   return (
     <main className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-6">
       <h1 className="font-display text-screen-title">Connexion</h1>
-      <Notice>{changed ? messages.passwordChanged : undefined}</Notice>
+      <Notice>{changed === "1" ? messages.passwordChanged : undefined}</Notice>
+      {changed === "sessions-ouvertes" && (
+        <div role="alert">
+          <Alert tone="warning">{messages.sessionsLeftOpen}</Alert>
+        </div>
+      )}
       <SignInForm />
       <Link
         href="/auth/reset-password"
