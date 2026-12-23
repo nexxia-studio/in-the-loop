@@ -1,6 +1,6 @@
 # Parcours SaaS — In the Loop
 
-Dernière mise à jour : 2026-12-22
+Dernière mise à jour : 2026-12-23
 
 ## En deux lignes
 Veille tech automatique qui transforme vidéos et repos en améliorations des skills Claude d'Antoine. Cadrage fait, architecture décidée.
@@ -52,6 +52,7 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 | 2026-12-22 | 7 | Migrations en production lancées par Antoine (ADR-005) | Neon gratuit ne protège pas la branche de production |
 | 2026-12-22 | 7 | Une seule branche de test pour les tests et les previews (ADR-005) | Une branche par preview copierait les données de production |
 | 2026-12-22 | 7 | Connexion par e-mail et mot de passe, inscription fermée (ADR-006) | Neon sait fermer l'inscription dans ce mode |
+| 2026-12-23 | 7 | Production sur loop.nexxia.pro (ADR-007) | Domaine déjà possédé ; un seul enregistrement DNS à ajouter |
 
 ## En attente de preuve
 | Expérience | Seuil fixé | Qui | Pour quand |
@@ -77,6 +78,6 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 - Repo (créé depuis le kit) : nexxia-studio/in-the-loop
 - Stack retenue : Next.js, Drizzle, Neon, Vercel
 - Linear (équipe) : à créer
-- Production : —
+- Production : https://loop.nexxia.pro, prévue, pas encore en ligne (`docs/features/foundation/go-live.md`)
 - Base de données : Neon, projet `in-the-loop` (Francfort)
 - Artifact d'origine : https://claude.ai/artifact/RKuoecTzEFkqUBp9JzTrGZ

@@ -17,6 +17,8 @@ Index lu par Claude au démarrage (via `@docs/README.md` dans CLAUDE.md). Une li
 | `decisions/ADR-004-skills-lecture-seule.md` | Skills lus sur GitHub, jamais modifiés par l'app | Avant de toucher aux skills ou aux propositions |
 | `decisions/ADR-005-migrations-et-previews.md` | Migrations de production à la main, une branche de test partagée | Avant une migration ou un réglage de preview |
 | `decisions/ADR-006-connexion-email-mot-de-passe.md` | E-mail et mot de passe, inscription fermée | Avant de toucher à la connexion |
+| `decisions/ADR-007-adresse-loop-nexxia-pro.md` | Production sur loop.nexxia.pro | Avant de toucher au domaine ou aux adresses admises |
+| `features/foundation/go-live.md` | Mise en ligne du socle, pas à pas | À la tâche 9 du socle |
 | `features/<nom>/` | `spec.md`, `plan.md`, `qa-report.md` d'une feature | Pendant la feature |
 | `features/_template/` | Modèles de spec et de plan | Au `/feature` |
 | `brief.md` | Brief client produit par `/brief-client` (sites vitrine) | Avant la première `/feature` d'un site client |
