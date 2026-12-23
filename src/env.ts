@@ -5,6 +5,10 @@ import { z } from "zod";
 // Seules les variables lues par le code présent : en ajouter une ici avec son premier lecteur.
 const schema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  NEON_AUTH_BASE_URL: z.url({ protocol: /^https$/ }),
+  NEON_AUTH_COOKIE_SECRET: z.string().min(32),
+  // Normalisée ici : la comparaison ignore la casse et les espaces.
+  ALLOWED_EMAIL: z.string().trim().toLowerCase().pipe(z.email()),
 });
 
 export function readEnv(

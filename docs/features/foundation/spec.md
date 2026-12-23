@@ -69,5 +69,12 @@ Points que la documentation ne tranche pas. Chacun a un repli.
 | La branche `test`, en schéma seul, reprend l'authentification | L'activer à part sur cette branche |
 | Les adresses changeantes des previews sont acceptées à la connexion | Jouer la QA sur une adresse de preview fixe |
 
+Réponses au 23/12/2026 (tâche 6) :
+
+1. **Mot de passe d'un utilisateur qui n'en a pas** — à confirmer en tâche 7. Lu seulement : dans Better Auth 1.7.31 installé avec l'app, la réinitialisation (code ou lien) crée le mot de passe quand le compte n'en a pas. La version servie par Neon n'est pas connue. L'utilisateur d'Antoine existe sur `test`, sans mot de passe.
+2. **Appel direct une fois l'inscription fermée** — non testé : l'inscription est encore ouverte sur `test`. À confirmer quand elle sera fermée, sur l'adresse Neon et sur `/api/auth`, qui relaie aussi l'inscription. Tant qu'elle est ouverte, n'importe qui peut créer un utilisateur ; l'app le refuse sur son adresse e-mail.
+3. **Authentification de la branche `test`** — observé le 23/12 : aucune sans activation à part. La production n'en avait pas non plus, donc la reprise par copie de schéma n'est pas prouvée. Le schéma `neon_auth` est inaccessible au rôle `app`.
+4. **Adresses de preview** — d'après la documentation Neon, non testé : les domaines de confiance sont réglés par branche, un joker n'est admis que comme premier label entier. Ne jamais ajouter `https://*.vercel.app` : ajouter à l'identique une adresse de preview fixe. La même liste filtre l'en-tête `Origin` à la connexion. `localhost` est autorisé d'office sur `test`.
+
 ## Questions ouvertes
 - [ ] Les tests qui touchent la base tournent-ils aussi sur GitHub ? — à trancher par Antoine avant la tâche 9. Recommandation : non pour l'instant. Ils tournent sur son Mac avant chaque PR, et aucune adresse de base n'est confiée à GitHub.

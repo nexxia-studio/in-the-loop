@@ -7,6 +7,9 @@ describe("client de la base", () => {
   beforeAll(async () => {
     // Adresse factice : le pool n'ouvre aucune connexion tant qu'aucune requête ne part.
     vi.stubEnv("DATABASE_URL", "postgres://app:factice@127.0.0.1:1/factice");
+    vi.stubEnv("NEON_AUTH_BASE_URL", "https://auth.exemple.test");
+    vi.stubEnv("NEON_AUTH_COOKIE_SECRET", "s".repeat(32));
+    vi.stubEnv("ALLOWED_EMAIL", "antoine@exemple.test");
     ({ db } = await import("./client"));
   });
 

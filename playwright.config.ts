@@ -18,7 +18,8 @@ export default defineConfig({
   ],
   webServer: {
     command: "pnpm dev",
-    url: baseURL,
+    // Le port et non une adresse : sans session, `/` redirige vers la connexion.
+    port: 3000,
     reuseExistingServer: !process.env.CI,
   },
 });
