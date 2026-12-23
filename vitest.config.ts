@@ -27,7 +27,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     test: {
-      environment: "jsdom",
+      environment: integration ? "node" : "jsdom",
+      // Refuse une base sans la marque de test avant la première écriture de chaque fichier.
+      setupFiles: integration ? ["tests/integration/setup.ts"] : [],
       // Testing Library démonte le rendu entre deux tests seulement si afterEach est global.
       globals: true,
       include: integration
