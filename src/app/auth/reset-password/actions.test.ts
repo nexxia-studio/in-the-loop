@@ -162,6 +162,16 @@ describe("resetPassword", () => {
     expect(changePassword).not.toHaveBeenCalled();
   });
 
+  it("refuse un code démesuré sans appeler Neon", async () => {
+    const result = await resetPassword(
+      start,
+      change("antoine@exemple.test", "1".repeat(33), "assez-long"),
+    );
+
+    expect(result.errors).toEqual({ code: wrongCode });
+    expect(changePassword).not.toHaveBeenCalled();
+  });
+
   const submit = () =>
     resetPassword(
       start,

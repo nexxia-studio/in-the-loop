@@ -28,4 +28,27 @@ describe("signOut", () => {
     expect(upstream).toHaveBeenCalled();
     expect(clearSessionCookies).toHaveBeenCalled();
   });
+
+  it("réessaie une fois quand Neon refuse sans lever, puis journalise sans détail", async () => {
+    upstream.mockResolvedValue({
+      error: { status: 502, message: "détail à ne pas écrire" },
+    });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = signOut();
+
+    await expect(result).rejects.toMatchObject(toSignIn);
+    expect(upstream).toHaveBeenCalledTimes(2);
+    expect(clearSessionCookies).toHaveBeenCalled();
+    expect(log.mock.calls).toEqual([["Session non fermée chez Neon."]]);
+    log.mockRestore();
+  });
+
+  it("ne réessaie pas quand la déconnexion réussit", async () => {
+    upstream.mockResolvedValue({ error: null });
+
+    await expect(signOut()).rejects.toMatchObject(toSignIn);
+
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
 });

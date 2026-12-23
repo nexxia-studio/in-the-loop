@@ -54,6 +54,8 @@ async function attempt(credentials: z.infer<typeof schema>) {
   // Une autre adresse ne part pas chez Neon : un tiers n'y consomme pas les essais d'Antoine,
   // dont les appels partent tous de la même adresse IP, celle du serveur.
   if (credentials.email !== readEnv().ALLOWED_EMAIL) return messages.refused;
+  // Aucun mot de passe posé ici ne dépasse 128 caractères : rien de plus long ne part.
+  if (credentials.password.length > 128) return messages.refused;
 
   try {
     const { data, error } = await auth.signIn.email(credentials);

@@ -108,6 +108,16 @@ describe("signIn", () => {
     expect(result.message).toBe(unreachable);
   });
 
+  it("refuse un mot de passe de plus de 128 caractères sans interroger Neon", async () => {
+    const result = await signIn(
+      {},
+      form("antoine@exemple.test", "a".repeat(129)),
+    );
+
+    expect(result.message).toBe(refused);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
   it.each(["", "pas-une-adresse"])(
     "demande l'adresse sous le champ (%s)",
     async (email) => {

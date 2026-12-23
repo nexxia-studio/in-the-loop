@@ -62,7 +62,10 @@
   - Fichiers : `.github/workflows/ci.yml`, `docs/architecture.md`
   - Avant : projet Vercel relié au repo, variables posées par Antoine, migration de production appliquée par lui, rôle `app` créé en production, adresse de l'app ajoutée aux domaines admis de Neon.
   - Test : une PR avec une erreur de typage est rouge.
-  - Fini quand : D1 et D2 tenus. Le compte d'Antoine existe en production, puis l'inscription est fermée et « localhost » refusé.
+  - Fini quand : D1 et D2 tenus. Le compte d'Antoine existe en production, puis l'inscription est fermée et « localhost » refusé. Aussi :
+    - Une limite des POST par IP devant l'app, sur tous les chemins (pare-feu Vercel, disponibilité selon l'offre à vérifier), ou le risque accepté par écrit.
+    - La longueur du code et le plafond d'essais par adresse sont vérifiés chez Neon.
+    - Les réponses portent `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` et `Referrer-Policy`.
   - Audit de la tâche 6 : créer l'utilisateur d'Antoine dès l'activation de Neon Auth en production et fermer l'inscription avant la mise en ligne ; vérifier qu'il n'y a qu'un utilisateur ; `NEON_AUTH_COOKIE_SECRET` propre à la production ; vérifier que le rôle `app` peut se connecter ; noter dans `gotchas.md` que recréer l'utilisateur Neon donne un compte vide.
 
 ## Relecture

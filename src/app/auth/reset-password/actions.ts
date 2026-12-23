@@ -46,7 +46,9 @@ const change = z.object({
   code: z
     .string()
     .transform((code) => code.replace(/\s/g, ""))
-    .pipe(z.string().min(1, messages.wrongCode)),
+    .pipe(
+      z.string().min(1, messages.wrongCode).max(32, messages.wrongCode),
+    ),
   password: z
     .string()
     .min(8, messages.shortPassword)
