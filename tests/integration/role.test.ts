@@ -1,12 +1,16 @@
 import { randomUUID } from "node:crypto";
-import type { Client } from "pg";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Client } from "pg";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { openApp, openOwner, openTestDatabase } from "./setup";
 
+// Jamais le client à expect : un garde-fou qui régresse afficherait son hôte et son utilisateur.
+const open = (url: string | undefined) =>
+  openTestDatabase("DATABASE_URL", url).then((client) => client.end());
+
 describe("garde-fou de la suite", () => {
   it("refuse de démarrer sans adresse, en nommant la variable", async () => {
-    const opening = openTestDatabase("DATABASE_URL", undefined);
+    const opening = open(undefined);
 
     await expect(opening).rejects.toThrow(/^DATABASE_URL absente\.$/);
   });
@@ -16,7 +20,7 @@ describe("garde-fou de la suite", () => {
     const url = new URL(process.env.DATABASE_URL!);
     url.pathname = "/postgres";
 
-    const opening = openTestDatabase("DATABASE_URL", url.href);
+    const opening = open(url.href);
 
     await expect(opening).rejects.toThrow(
       /^DATABASE_URL : base non marquée comme base de test\.$/,
@@ -26,12 +30,28 @@ describe("garde-fou de la suite", () => {
   it("ne reprend ni l'adresse ni la cause quand la connexion échoue", async () => {
     const url = "postgres://app:factice@hote.invalid/factice";
 
-    const opening = openTestDatabase("DATABASE_URL", url);
+    const opening = open(url);
 
     await expect(opening).rejects.toThrow(
       /^DATABASE_URL : connexion impossible\.$/,
     );
     await expect(opening).rejects.not.toHaveProperty("cause");
+  });
+
+  it("ferme la connexion si la marque ne se lit pas", async () => {
+    const query = vi
+      .spyOn(Client.prototype, "query")
+      .mockImplementationOnce(() => Promise.reject(new Error("cause brute")));
+    const end = vi.spyOn(Client.prototype, "end");
+
+    const opening = open(process.env.DATABASE_URL);
+
+    await expect(opening).rejects.toThrow(
+      /^DATABASE_URL : marque de la base illisible\.$/,
+    );
+    expect(end).toHaveBeenCalledTimes(1);
+    query.mockRestore();
+    end.mockRestore();
   });
 
   it("retire l'adresse du propriétaire de l'environnement des tests", () => {
@@ -76,6 +96,20 @@ describe("rôle de l'app", () => {
       relations: 0,
       schemas: 0,
       databases: 0,
+    });
+  });
+
+  it("ne peut créer ni rôle, ni base, ni schéma", async () => {
+    const { rows } = await app.query(
+      `select rolcreaterole, rolcreatedb,
+         has_database_privilege(current_user, current_database(), 'CREATE') as create_schema
+       from pg_roles where rolname = current_user`,
+    );
+
+    expect(rows[0]).toEqual({
+      rolcreaterole: false,
+      rolcreatedb: false,
+      create_schema: false,
     });
   });
 

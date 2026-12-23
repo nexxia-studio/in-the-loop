@@ -14,19 +14,25 @@ export async function openTestDatabase(
   if (!url) throw new Error(`${name} absente.`);
 
   let client: Client;
-  let mark: unknown;
   try {
     client = new Client({ connectionString: url });
     // Sans écouteur, une coupure ferait tomber le processus avec l'erreur brute.
     client.on("error", () => {});
     await client.connect();
+  } catch {
+    throw new Error(`${name} : connexion impossible.`);
+  }
+
+  let mark: unknown;
+  try {
     const { rows } = await client.query(
       `select shobj_description(oid, 'pg_database') as mark
        from pg_database where datname = current_database()`,
     );
     mark = rows[0]?.mark;
   } catch {
-    throw new Error(`${name} : connexion impossible.`);
+    await client.end().catch(() => {});
+    throw new Error(`${name} : marque de la base illisible.`);
   }
 
   if (mark !== MARK) {
