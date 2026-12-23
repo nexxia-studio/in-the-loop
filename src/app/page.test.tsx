@@ -5,6 +5,7 @@ import Page from "./page";
 
 const requireAccount = vi.hoisted(() => vi.fn());
 vi.mock("@/auth/require-account", () => ({ requireAccount }));
+vi.mock("@/auth/actions", () => ({ signOut: vi.fn() }));
 
 describe("écran Sources", () => {
   beforeEach(() => {
@@ -18,6 +19,16 @@ describe("écran Sources", () => {
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Sources" }),
+    ).toBeDefined();
+  });
+
+  it("propose de se déconnecter", async () => {
+    requireAccount.mockResolvedValue({ id: "account-1" });
+
+    render(await Page());
+
+    expect(
+      screen.getByRole("button", { name: "Se déconnecter" }),
     ).toBeDefined();
   });
 

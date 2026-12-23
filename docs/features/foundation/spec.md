@@ -59,6 +59,36 @@ Tous sur la branche de test, à 390 px.
 - Écrans : connexion, mot de passe oublié, Sources vide, Skills vide. Aucune maquette : la charte suffit, aperçu à valider pendant la tâche.
 - Contraintes DESIGN.md : fond uni, un seul bouton crème par écran, aucun pêche (rien n'est à greffer).
 
+### Connexion (`/auth/sign-in`)
+- Question : comment j'entre ? Réponse : deux champs. Action : « Se connecter ».
+- Dans l'ordre : titre « Connexion », « Adresse e-mail », « Mot de passe », « Se connecter », lien « Mot de passe oublié ».
+- Aucune inscription, aucun autre fournisseur.
+
+| État | Texte |
+| --- | --- |
+| Envoi | Bouton « Connexion en cours », désactivé |
+| Adresse ou mot de passe refusé, adresse non admise comprise | « Adresse ou mot de passe incorrect. Réessaie, ou choisis un nouveau mot de passe. » |
+| Champ manquant ou adresse mal formée | Sous le champ : « Écris ton adresse e-mail. » ou « Écris ton mot de passe. » |
+| Trop d'essais | « Trop d'essais. Attends quelques minutes avant de réessayer. » |
+| Service injoignable | « La connexion ne répond pas. Vérifie ton réseau et réessaie. » |
+| Après un nouveau mot de passe | « Mot de passe changé. Connecte-toi. » |
+
+### Mot de passe oublié (`/auth/reset-password`)
+- Question : comment je choisis un nouveau mot de passe ? Réponse : un code reçu par e-mail. Action : une par étape.
+- Étape 1 : titre « Mot de passe oublié », « Adresse e-mail », « Recevoir un code », lien « Retour à la connexion ».
+- Étape 2 : « Code reçu par e-mail », « Nouveau mot de passe » (8 caractères au moins), « Changer le mot de passe », lien « Demander un nouveau code ». L'adresse saisie est gardée.
+
+| État | Texte |
+| --- | --- |
+| Envoi | « Envoi en cours », puis « Changement en cours », bouton désactivé |
+| Code demandé, adresse connue ou non | « Si cette adresse a un compte, un code vient de partir. Regarde aussi les indésirables. » |
+| Code faux ou expiré | « Code incorrect ou expiré. Demande un nouveau code. » |
+| Mot de passe trop court | « Choisis au moins 8 caractères. » |
+| Trop d'essais, service injoignable | Les mêmes textes qu'à la connexion |
+
+### Se déconnecter
+- Tâche 7 : un bouton discret « Se déconnecter » sur « Sources », sans bouton crème. La barre du bas arrive en tâche 8.
+
 ## À vérifier pendant le socle
 Points que la documentation ne tranche pas. Chacun a un repli.
 

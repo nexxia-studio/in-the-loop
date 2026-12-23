@@ -1,0 +1,160 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { resetPassword } from "./actions";
+
+const sendCode = vi.hoisted(() => vi.fn());
+const changePassword = vi.hoisted(() => vi.fn());
+const revokeAllSessions = vi.hoisted(() => vi.fn());
+const clearSessionCookies = vi.hoisted(() => vi.fn());
+vi.mock("@/auth/server", () => ({
+  auth: {
+    emailOtp: {
+      sendVerificationOtp: sendCode,
+      resetPassword: changePassword,
+    },
+  },
+}));
+vi.mock("@/auth/revoke-sessions", () => ({ revokeAllSessions }));
+vi.mock("@/auth/session-cookies", () => ({ clearSessionCookies }));
+vi.mock("node:timers/promises", () => ({ setTimeout: async () => {} }));
+
+const sent =
+  "Si cette adresse a un compte, un code vient de partir. Regarde aussi les indésirables.";
+const wrongCode = "Code incorrect ou expiré. Demande un nouveau code.";
+const tooMany = "Trop d'essais. Attends quelques minutes avant de réessayer.";
+const unreachable =
+  "La connexion ne répond pas. Vérifie ton réseau et réessaie.";
+
+const form = (fields: Record<string, string>) => {
+  const data = new FormData();
+  for (const [name, value] of Object.entries(fields)) data.set(name, value);
+  return data;
+};
+const request = (email: string) => form({ intent: "request", email });
+const change = (email: string, code: string, password: string) =>
+  form({ intent: "change", email, code, password });
+const start = { step: "email" } as const;
+const ok = { data: { success: true }, error: null };
+const rejected = (status: number) => ({ data: null, error: { status } });
+
+describe("resetPassword", () => {
+  beforeEach(() => {
+    vi.stubEnv("DATABASE_URL", "postgres://app:factice@127.0.0.1:1/factice");
+    vi.stubEnv("NEON_AUTH_BASE_URL", "https://auth.exemple.test");
+    vi.stubEnv("NEON_AUTH_COOKIE_SECRET", "s".repeat(32));
+    vi.stubEnv("ALLOWED_EMAIL", "antoine@exemple.test");
+    sendCode.mockReset().mockResolvedValue(ok);
+    changePassword.mockReset().mockResolvedValue(ok);
+    revokeAllSessions.mockReset().mockResolvedValue(true);
+    clearSessionCookies.mockReset();
+  });
+
+  it("répond pareil que l'adresse soit admise ou non, et n'envoie un code qu'à l'admise", async () => {
+    const known = await resetPassword(start, request("antoine@exemple.test"));
+    const unknown = await resetPassword(start, request("intrus@exemple.test"));
+
+    expect(known).toEqual({
+      step: "code",
+      email: "antoine@exemple.test",
+      notice: sent,
+    });
+    expect(unknown).toEqual({
+      step: "code",
+      email: "intrus@exemple.test",
+      notice: sent,
+    });
+    expect(sendCode.mock.calls).toEqual([
+      [{ email: "antoine@exemple.test", type: "forget-password" }],
+    ]);
+  });
+
+  it("garde la même réponse quand Neon refuse l'envoi sans panne", async () => {
+    sendCode.mockResolvedValue(rejected(400));
+
+    const result = await resetPassword(start, request("antoine@exemple.test"));
+
+    expect(result.notice).toBe(sent);
+  });
+
+  it.each([
+    [429, tooMany],
+    [503, unreachable],
+  ])("reste à l'étape 1 sur une erreur %s", async (status, message) => {
+    sendCode.mockResolvedValue(rejected(status));
+
+    const result = await resetPassword(start, request("antoine@exemple.test"));
+
+    expect(result).toEqual({
+      step: "email",
+      email: "antoine@exemple.test",
+      message,
+    });
+  });
+
+  it("demande une adresse bien formée", async () => {
+    const result = await resetPassword(start, request("rien"));
+
+    expect(result.errors).toEqual({ email: "Écris ton adresse e-mail." });
+  });
+
+  it("change le mot de passe par le code, ferme les sessions et revient à la connexion", async () => {
+    const result = resetPassword(
+      start,
+      change("antoine@exemple.test", " 123 456 ", "assez-long"),
+    );
+
+    await expect(result).rejects.toMatchObject({
+      digest: expect.stringContaining(";/auth/sign-in?changed=1;"),
+    });
+    expect(changePassword).toHaveBeenCalledWith({
+      email: "antoine@exemple.test",
+      otp: "123456",
+      password: "assez-long",
+    });
+    expect(revokeAllSessions).toHaveBeenCalledWith({
+      email: "antoine@exemple.test",
+      password: "assez-long",
+    });
+    expect(clearSessionCookies).toHaveBeenCalled();
+  });
+
+  it("refuse un mot de passe de moins de 8 caractères sans appeler Neon", async () => {
+    const result = await resetPassword(
+      start,
+      change("antoine@exemple.test", "123456", "court"),
+    );
+
+    expect(result.errors).toEqual({
+      password: "Choisis au moins 8 caractères.",
+    });
+    expect(changePassword).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["un code refusé", "antoine@exemple.test", rejected(400), wrongCode],
+    ["une adresse non admise", "intrus@exemple.test", ok, wrongCode],
+    ["trop d'essais", "antoine@exemple.test", rejected(429), tooMany],
+    ["une panne", "antoine@exemple.test", rejected(500), unreachable],
+  ])("reste à l'étape 2 sur %s", async (_, email, answer, message) => {
+    changePassword.mockResolvedValue(answer);
+
+    const result = await resetPassword(
+      start,
+      change(email, "123456", "assez-long"),
+    );
+
+    expect(result).toEqual({ step: "code", email, message });
+    expect(revokeAllSessions).not.toHaveBeenCalled();
+  });
+
+  it("revient à l'étape 1 avec l'adresse gardée", async () => {
+    const result = await resetPassword(
+      { step: "code", email: "antoine@exemple.test" },
+      form({ intent: "restart", email: "antoine@exemple.test" }),
+    );
+
+    expect(result).toEqual({ step: "email", email: "antoine@exemple.test" });
+    expect(sendCode).not.toHaveBeenCalled();
+  });
+});
