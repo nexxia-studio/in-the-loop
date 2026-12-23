@@ -12,7 +12,13 @@ export async function requireAccount() {
   const user = data?.user;
   const email = user?.email.trim().toLowerCase();
 
-  if (error || !user || email !== readEnv().ALLOWED_EMAIL) {
+  // L'adresse ne prouve rien tant qu'elle n'est pas vérifiée : n'importe qui peut l'inscrire.
+  if (
+    error ||
+    !user ||
+    user.emailVerified !== true ||
+    email !== readEnv().ALLOWED_EMAIL
+  ) {
     redirect("/auth/sign-in");
   }
 

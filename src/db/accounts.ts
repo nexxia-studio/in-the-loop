@@ -27,7 +27,8 @@ export async function findOrCreateAccount(user: {
     return created;
   } catch (error) {
     // Sans message ni cause : ils reprennent les paramètres, dont l'adresse e-mail.
-    const code = (error as { cause?: { code?: string } }).cause?.code;
+    const { cause } = error as { cause?: { code?: string } };
+    const code = cause?.code ?? "inconnu";
     throw new Error(`Compte illisible dans la base (code ${code}).`);
   }
 }

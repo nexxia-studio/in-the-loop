@@ -47,7 +47,7 @@
 - [ ] **7. Écrire les écrans de connexion** [security]
   - Fichiers : `src/app/auth/sign-in/`, `src/app/auth/reset-password/`, `e2e/sign-in.spec.ts`
   - Test à écrire d'abord : `e2e/sign-in.spec.ts` — « donne le même message pour un mauvais e-mail et un mauvais mot de passe »
-  - Fini quand : A2, A3, A5 et A6 tenus. Aperçu à 390 px validé par Antoine.
+  - Fini quand : A2, A3, A5 et A6 tenus. Aperçu à 390 px validé par Antoine. La page s'ouvre encore après expiration du cache de session (cookie `__Secure-neon-auth.local.session_data` supprimé, `session_token` gardé). Un intrus connecté ne tourne pas en boucle entre `/` et la connexion. A3 est prouvé par appel direct sur `/api/auth` et sur l'adresse Neon, inscription fermée.
 - [ ] **8. Écrire les écrans Sources et Skills vides**
   - Fichiers : `src/app/(app)/layout.tsx`, `src/app/(app)/page.tsx`, `src/app/(app)/skills/page.tsx`, `src/components/Dock.tsx`, `src/components/EmptyState.tsx`
   - Test à écrire d'abord : `src/components/Dock.test.tsx` — « indique l'entrée courante »

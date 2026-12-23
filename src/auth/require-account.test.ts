@@ -10,7 +10,10 @@ vi.mock("@/auth/server", () => ({ auth: { getSession } }));
 vi.mock("@/db/accounts", () => ({ findOrCreateAccount }));
 
 const session = (email: string) => ({
-  data: { user: { id: "user-1", email }, session: { id: "session-1" } },
+  data: {
+    user: { id: "user-1", email, emailVerified: true },
+    session: { id: "session-1" },
+  },
   error: null,
 });
 
@@ -35,6 +38,23 @@ describe("requireAccount", () => {
     await expect(access).rejects.toMatchObject(refusal);
     expect(findOrCreateAccount).not.toHaveBeenCalled();
   });
+
+  it.each([false, undefined, "true"])(
+    "refuse l'adresse admise non vérifiée sans créer de compte (%s)",
+    async (emailVerified) => {
+      getSession.mockResolvedValue({
+        ...session("antoine@exemple.test"),
+        data: {
+          user: { id: "user-1", email: "antoine@exemple.test", emailVerified },
+        },
+      });
+
+      const access = requireAccount();
+
+      await expect(access).rejects.toMatchObject(refusal);
+      expect(findOrCreateAccount).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     ["sans session", { data: null, error: null }],
