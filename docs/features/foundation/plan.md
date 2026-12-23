@@ -48,15 +48,22 @@
   - Fichiers : `src/app/auth/sign-in/`, `src/app/auth/reset-password/`, `e2e/sign-in.spec.ts`
   - Test à écrire d'abord : `e2e/sign-in.spec.ts` — « donne le même message pour un mauvais e-mail et un mauvais mot de passe »
   - Fini quand : A2, A3, A5 et A6 tenus. Aperçu à 390 px validé par Antoine. La page s'ouvre encore après expiration du cache de session (cookie `__Secure-neon-auth.local.session_data` supprimé, `session_token` gardé). Un intrus connecté ne tourne pas en boucle entre `/` et la connexion. A3 est prouvé par appel direct sur `/api/auth` et sur l'adresse Neon, inscription fermée.
+  - Audit de la tâche 6 :
+    - A3 couvre `sign-up/email`, `sign-in/email-otp` et `sign-in/magic-link`, sur `/api/auth` et sur Neon.
+    - `/api/auth` n'admet que les chemins utilisés par les écrans, et répond 404 au reste.
+    - Une session ouverte avant une réinitialisation ne marche plus après.
+    - Des échecs répétés par un tiers ne bloquent pas Antoine (limite de tentatives).
+    - L'écran de connexion ne suit aucune adresse de retour lue dans l'URL, et envoie en POST.
 - [ ] **8. Écrire les écrans Sources et Skills vides**
   - Fichiers : `src/app/(app)/layout.tsx`, `src/app/(app)/page.tsx`, `src/app/(app)/skills/page.tsx`, `src/components/Dock.tsx`, `src/components/EmptyState.tsx`
   - Test à écrire d'abord : `src/components/Dock.test.tsx` — « indique l'entrée courante »
-  - Fini quand : B1 et B2 tenus, parcours entier au clavier.
+  - Fini quand : B1 et B2 tenus, parcours entier au clavier. Chaque `page.tsx` de `(app)` appelle `requireAccount()` (un layout ne suffit pas), et un test échoue si une page l'oublie.
 - [ ] **9. Vérifier chaque PR et mettre en ligne** [security]
   - Fichiers : `.github/workflows/ci.yml`, `docs/architecture.md`
   - Avant : projet Vercel relié au repo, variables posées par Antoine, migration de production appliquée par lui, rôle `app` créé en production, adresse de l'app ajoutée aux domaines admis de Neon.
   - Test : une PR avec une erreur de typage est rouge.
   - Fini quand : D1 et D2 tenus. Le compte d'Antoine existe en production, puis l'inscription est fermée et « localhost » refusé.
+  - Audit de la tâche 6 : créer l'utilisateur d'Antoine dès l'activation de Neon Auth en production et fermer l'inscription avant la mise en ligne ; vérifier qu'il n'y a qu'un utilisateur ; `NEON_AUTH_COOKIE_SECRET` propre à la production ; vérifier que le rôle `app` peut se connecter ; noter dans `gotchas.md` que recréer l'utilisateur Neon donne un compte vide.
 
 ## Relecture
 - Bloc 1 : tâches 1 et 2. Tâches 3 à 7 et 9 relues une par une, puis `security-auditor`. Tâche 8 seule.
