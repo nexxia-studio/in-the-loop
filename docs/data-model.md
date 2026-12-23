@@ -10,12 +10,12 @@ Toutes les tables sauf `account` portent `id`, `account_id NOT NULL` et `created
 | --- | --- | --- | --- |
 | `account` | `auth_user_id`, `email` | Un seul au départ | Tranche 1 |
 | `source` | `kind`, `url`, `url_key`, `title`, `state`, `state_reason`, `read_version`, `failure_count`, `queued_at`, `summary`, `reviewed_at` | `url_key` unique : adresse normalisée | Tranche 1 |
-| `source_file` | `path`, `size`, `selected`, `truncated`, `content` | Un chemin par source. `content` vide si le fichier est laissé de côté | Tranche 1 |
+| `source_file` | `path`, `size`, `selected`, `truncated`, `duplicate_of`, `content` | Un chemin par source. `content` vide si le fichier est laissé de côté. `duplicate_of` : chemin du fichier identique déjà gardé | Tranche 1 |
 | `category`, `source_category` | `name` | Nom unique | Tranche 2 |
-| `skill` | `name`, `description`, `status`, `repo_path` | Sans `repo_path` : pas de verdict | Tranche 2 |
+| `skill` | `name`, `description`, `status`, `repo_path` | Sans `repo_path` : pas de verdict. `status` : `active` ou `archived` (dossier disparu) | Tranche 2 |
 | `skill_version` | `tree_hash`, `commit_sha`, `files` | Unique par skill et empreinte, jamais modifiée | Tranche 2 |
 | `batch` | `taken_at`, `expires_at`, `returned_at` | Expire deux heures après la prise | Tranche 2 |
-| `batch_source` | `outcome`, `outcome_reason` | Une source n'est que dans un seul lot ouvert à la fois | Tranche 2 |
+| `batch_source` | `outcome`, `outcome_reason` | Une source n'est que dans un seul lot ouvert à la fois. `outcome` : `accepted`, `refused` ou `expired`, vide si le lot est ouvert | Tranche 2 |
 | `batch_skill` | `skill_version_id` | Une version par skill et par lot | Tranche 2 |
 | `verdict` | `decision`, `reason_kind`, `reason`, `source_quote`, `skill_quote`, `feedback` | Unique par lot, source et skill. La base refuse un verdict hors du lot | Tranche 2 |
 | `proposal` | `status`, `rejection_reason`, `decided_at`, `applied_at` | Une par verdict « à greffer » | Tranche 2 |
@@ -38,7 +38,7 @@ Toutes les tables sauf `account` portent `id`, `account_id NOT NULL` et `created
 | En attente | `pending` | Un lot la prend |
 | Prise | `taken` | Claude répond, ou deux heures passent |
 | Jugée | `judged` | Antoine demande à rejuger |
-| Écartée | `dismissed` | Antoine la remet en attente |
+| Écartée | `dismissed` | Antoine la remet en attente. Écartée par Claude, ou retirée par Antoine |
 | Illisible | `unreadable` | Antoine réessaie |
 | En échec | `failed` | Antoine réessaie, le compteur d'échecs repart à zéro |
 

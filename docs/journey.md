@@ -60,8 +60,10 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 
 ## Prochaines actions
 - [ ] Socle : créer la branche Neon `test`, puis exécuter `docs/features/foundation/plan.md` sur le Mac d'Antoine.
+- [ ] Relire les trois tranches de la première boucle : `docs/features/add-repo/`, `judge-source/`, `apply-proposal/`.
 - [ ] Avant l'import : confirmer que l'Impeccable du kit est bien `pbakaus/impeccable`.
-- [ ] Avant la tranche 2 : choisir le repo attaché à la tâche Claude.
+- [x] Choisir le repo attaché à la tâche Claude : un petit repo dédié (Antoine, 23/12).
+- [ ] À la mise en ligne de la tranche 2 : créer ce repo, `in-the-loop-task`.
 - [ ] Quand la boucle tourne : mettre à jour `project-lead` dans `nexxia-skills`, qui décrit encore l'ancien circuit.
 - [ ] Après les quatre écrans : corriger les trois sous-skills de design selon l'essai, puis les copier dans `nexxia-skills`.
 - [x] Phase 7 : adapter à Neon et Drizzle ce que le kit écrivait encore pour Supabase (fait le 22/12).

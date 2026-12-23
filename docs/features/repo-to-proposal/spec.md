@@ -1,6 +1,6 @@
 # Spec — Du repo à la proposition
 
-**Créée le** : 2026-12-22 · **Statut** : validée par Antoine le 2026-12-22 · **Plan** : un par tranche, à écrire
+**Créée le** : 2026-12-22 · **Statut** : validée par Antoine le 2026-12-22 · **Plans** : un par tranche, voir « Construction »
 
 Antoine colle l'adresse d'un repo. Au passage suivant, la tâche Claude le compare aux six skills de `nexxia-skills`. Il lit un verdict argumenté pour chacun et, si c'est à greffer, une proposition prête à copier.
 
@@ -111,14 +111,14 @@ Quatre écrans : liste des sources avec ajout, fiche d'une source, liste des ski
 
 ## Construction en trois tranches
 
-1. **Ajouter un repo et voir ce qui a été lu** : A1 à A6, D1 à D3.
-2. **Recevoir un verdict** : B1 à B9, C1.
-3. **Décider et greffer** : C2 à C7.
+1. [**Ajouter un repo et voir ce qui a été lu**](../add-repo/spec.md) : A1 à A6, D1 à D3.
+2. [**Recevoir un verdict**](../judge-source/spec.md) : B1 à B9, C1.
+3. [**Décider et greffer**](../apply-proposal/spec.md) : C2 à C7.
 
-Chaque tranche aura son plan. La première demande le socle (phase 7), la connexion et le modèle de données. Les écrans définitifs demandent la charte.
+Chaque tranche a son dossier, avec ses écrans, ses scénarios et son plan : `/qa` joue ainsi une tranche à la fois. La première demande le socle (phase 7), la connexion et le modèle de données. Les écrans définitifs demandent la charte.
 
 ## Questions ouvertes
-- [ ] Quel repo attacher à la tâche Claude ? — à trancher par Antoine avant la tranche 2. Une tâche Claude Code se crée avec au moins un repo, où elle peut créer des branches `claude/`. Recommandation : un petit repo dédié, qui ne contient que ses consignes. Cela corrigerait une ligne de l'ADR-001.
+- [x] Quel repo attacher à la tâche Claude ? — un petit repo dédié, qui ne contient que ses consignes, décidé par Antoine le 23/12/2026 (ADR-001). Une tâche Claude Code se crée avec au moins un repo, où elle peut créer des branches `claude/`.
 - [x] Hypothèses H1 à H8 — tranchées le 22/12/2026, voir « Données ».
 
 ## Sources
