@@ -72,12 +72,12 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 - [ ] Phase 7 : créer le projet Neon (Francfort), sa branche de test et le projet Vercel.
 - [ ] Phase 7 : poser les garde-fous que les règles supposent (rôle limité, import de la base interdit hors `src/db/`, test de structure, test à deux comptes).
 - [ ] Phase 7 : Antoine crée la clé Google pour l'API YouTube.
-- [ ] Créer l'équipe Linear « In the Loop » et y reporter les décisions.
+- [x] Créer l'équipe Linear « In the Loop » et y reporter les décisions (fait le 23/12).
 
 ## Repères
 - Repo (créé depuis le kit) : nexxia-studio/in-the-loop
 - Stack retenue : Next.js, Drizzle, Neon, Vercel
-- Linear (équipe) : à créer
+- Linear (équipe) : https://linear.app/nexxia-studio/team/LOOP (mise en ligne : LOOP-9)
 - Production : https://loop.nexxia.pro, prévue, pas encore en ligne (`docs/features/foundation/go-live.md`)
 - Base de données : Neon, projet `in-the-loop` (Francfort)
 - Artifact d'origine : https://claude.ai/artifact/RKuoecTzEFkqUBp9JzTrGZ
