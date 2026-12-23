@@ -38,7 +38,7 @@ Toutes les tables sauf `account` portent `id`, `account_id NOT NULL` et `created
 | En attente | `pending` | Un lot la prend |
 | Prise | `taken` | Claude répond, ou deux heures passent |
 | Jugée | `judged` | Antoine demande à rejuger |
-| Écartée | `dismissed` | Antoine la remet en attente |
+| Écartée | `dismissed` | Antoine la remet en attente. Écartée par Claude, ou retirée par Antoine |
 | Illisible | `unreadable` | Antoine réessaie |
 | En échec | `failed` | Antoine réessaie, le compteur d'échecs repart à zéro |
 

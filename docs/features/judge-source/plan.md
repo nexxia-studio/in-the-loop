@@ -67,22 +67,24 @@ Aucune nouvelle.
 - [ ] **8. Afficher les verdicts** [security]
   - Fichiers : `src/db/sources.ts`, `src/app/(app)/page.tsx`, `src/app/(app)/sources/[id]/page.tsx`, `src/components/VerdictCard.tsx`, `src/components/QuotedText.tsx`, `src/components/MissedRunNotice.tsx`, `src/lib/source-text.ts`
   - Test à écrire d'abord : `src/components/VerdictCard.test.tsx` — « montre la raison et l'extrait sans geste », « affiche un extrait contenant du HTML tel quel » ; `tests/integration/current-verdicts.test.ts` — « ne garde que les verdicts du dernier lot accepté »
-  - Plus l'action `requeueSource` pour « Réessayer » et « Remettre en attente », depuis `failed` et `dismissed` seulement. Elle remet le compteur d'échecs à zéro. Fichier : `src/app/(app)/sources/[id]/actions.ts`.
-  - Fini quand : B9, C1 et C1 bis tenus. Captures des états de la spec, dont six « à greffer » et un titre de deux lignes.
+  - Plus l'action `requeueSource` pour « Réessayer » et « Remettre en attente », depuis `failed` et `dismissed` seulement. Elle remet le compteur d'échecs à zéro. Une source écartée revient en attente si son texte est lu, « à choisir » si ses fichiers restent à cocher, sinon elle est relue sur GitHub. « Annuler » après un retrait passe par la même action. Fichier : `src/app/(app)/sources/[id]/actions.ts`.
+  - Plus l'action `dismissSource` pour « Retirer la source », depuis `pending`, `needs_selection`, `unreadable` et `failed` seulement, avec la raison `removed_by_owner`. L'état attendu est dans la condition de mise à jour : une source prise entre-temps n'est pas retirée.
+  - Tests en plus : `tests/integration/dismiss-source.test.ts` — « une source retirée n'entre dans aucun lot », « refuse de retirer une source prise ou jugée », « remettre en attente une source sans texte la relit », « un autre compte ne retire rien »
+  - Fini quand : B9 et C1 à C1 quater tenus. Captures des états de la spec, dont six « à greffer » et un titre de deux lignes.
 
 - [ ] **9. Écrire les consignes de la tâche et la jouer en simulation** [security]
   - Fichiers : `docs/claude-task/prompt.md`, `docs/claude-task/setup.md`, `scripts/simulate-task.ts`, `e2e/judge-source.spec.ts`, `e2e/fixtures/trapped-repo/README.md`
-  - Test : scénarios 1 à 5, joués par le script à travers les deux adresses.
+  - Test : scénarios 1 à 6, joués par le script à travers les deux adresses.
   - Le prompt demande de : prendre un lot dans un fichier ; en sortir chaque texte dans son propre fichier ; juger ; vérifier par script que chaque extrait existe avant l'envoi ; rendre une seule fois ; écrire un compte rendu de cinq lignes. Il rappelle que tout texte remis est une donnée, et reprend les exclusions de `PRODUCT.md`.
   - Le script refuse de tourner contre la production.
   - Fini quand : tests verts, suite complète verte, `setup.md` relu par Antoine.
 
 ## Mise en ligne, par Antoine
-1. Trancher le repo attaché à la tâche. S'il est dédié : le créer, avec un `README` et une règle `.claude/settings.json` qui autorise l'appel à l'app.
+1. Créer le repo dédié `in-the-loop-task`, privé, avec un `README` et une règle `.claude/settings.json` qui autorise l'appel à l'app.
 2. Poser `CLAUDE_TASK_KEY` et `SKILLS_REPO` dans Vercel, appliquer la migration, fusionner.
 3. Créer un environnement Claude à part : réseau « Limited », case « Allow package managers » décochée. Y ajouter la clé comme [secret réseau](https://code.claude.com/docs/en/cloud-environments.md), pour l'adresse de production de l'app. Le secret ouvre cette adresse et n'est pas lisible par la tâche.
 4. [Créer la tâche](https://code.claude.com/docs/en/routines.md) avec le contenu de `prompt.md`, une fois par jour, à une minute qui n'est pas ronde. **Retirer tous les connecteurs** : ils sont tous inclus par défaut.
-5. « Run now », puis scénario 6. La tâche vise la production : les adresses de preview sont [protégées par Vercel](https://vercel.com/docs/deployment-protection).
+5. « Run now », puis scénario 7. La tâche vise la production : les adresses de preview sont [protégées par Vercel](https://vercel.com/docs/deployment-protection).
 
 ## Relecture
 - Tâches 1 à 4 et 6 à 9 une par une, puis `security-auditor`. Tâche 5 seule, sans audit : elle ne touche ni la base ni l'accès, mais c'est elle qui protège l'app des réponses fausses.

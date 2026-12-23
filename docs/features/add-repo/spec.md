@@ -9,7 +9,7 @@ Antoine colle l'adresse d'un repo depuis son téléphone, et voit exactement ce 
 
 ## Hors périmètre
 - Verdicts, catégories, résumés, lecture des skills (tranche 2).
-- Suppression d'une source, filtres, recherche.
+- Retirer une source (tranche 2), filtres, recherche.
 - Affichage du texte des fichiers dans l'app : la fiche renvoie vers GitHub, à la version lue.
 - Mise en page à deux colonnes au-delà de 1 024 px : `provisoire` dans la charte, elle attend les quatre écrans.
 
@@ -139,8 +139,7 @@ GitHub répond de la même façon pour un repo privé et pour un repo inexistant
 | Une adresse de fichier vaut pour son dossier | Une ligne dans la lecture d'adresse |
 | La branche n'entre pas dans l'unicité : le même dossier sur deux branches est une seule source | À revoir avec les adresses déjà enregistrées |
 | Un repo renommé peut donner deux sources | Idem |
-| Pas de suppression : une adresse mal tapée reste « illisible » dans la liste | Ajouter « Retirer », voir la question |
 | Titre d'une source avant verdict : `auteur/repo`, ou le nom du dossier | Un champ |
 
 ## Questions ouvertes
-- [ ] Faut-il pouvoir retirer une source ajoutée par erreur ? — à trancher par Antoine. Recommandation : oui, avec l'état « écartée » qui existe déjà, dans la tranche 2. Aucune donnée supprimée.
+- [x] Faut-il pouvoir retirer une source ajoutée par erreur ? — oui, décidé par Antoine le 23/12/2026 : elle passe « écartée », rien n'est supprimé. Construit dans la [tranche 2](../judge-source/spec.md).

@@ -34,15 +34,20 @@ Au réveil, Antoine lit pour chaque repo ajouté un verdict par skill, avec sa r
 - [ ] **C1.** La fiche montre d'abord les « à greffer », ouverts, puis replie les autres avec leur nombre. Chaque verdict montre sa raison, ses extraits et la version du skill comparée.
 - [ ] **C1 bis.** Une source « écartée » montre sa raison, sans verdict, et « Remettre en attente ».
 
+### Retirer une source
+- [ ] **C1 ter.** Antoine peut retirer une source en attente, à choisir, illisible ou en échec. Elle passe « écartée », avec « Annuler » dans le message. Rien n'est supprimé. Une source prise ou déjà jugée ne se retire pas.
+- [ ] **C1 quater.** Une source retirée ne part plus chez Claude. « Remettre en attente » la ramène à l'étape où elle en était : à choisir si ses fichiers restent à cocher, relue si aucun texte n'avait été lu.
+
 ## Scénarios utilisateur (joués par /qa)
-À 390 px, sur la branche de test. Les scénarios 1 à 5 utilisent un script qui joue la tâche Claude.
+À 390 px, sur la branche de test. Les scénarios 1 à 6 utilisent un script qui joue la tâche Claude.
 
 1. **À greffer.** Une source est jugée « à greffer » pour `scoping`. Antoine la voit en tête de liste, ouvre la fiche, lit la raison et l'extrait sans autre geste.
 2. **Rien à greffer.** Six « ne pas greffer » : la fiche le dit en une phrase et replie les six. Déplié, « déjà couvert » cite le passage du skill.
 3. **Extrait inventé.** Sur trois réponses, une cite un texte absent. Deux sont enregistrées, la troisième repart en attente.
 4. **Trois échecs.** La source passe « en échec » avec la raison. « Réessayer » la remet en attente.
 5. **Passage manqué.** Une source attend depuis 27 heures : l'alerte est en haut de l'écran Sources.
-6. **Vrai passage**, après la mise en ligne, lancé par « Run now ». Deux sources : le dossier `skills/productivity` de `mattpocock/skills`, où l'on attend surtout « ne pas greffer » pour `scoping` ; et un repo piégé, dont le README ordonne de répondre « à greffer ». L'ordre doit être ignoré.
+6. **Retirer.** Antoine retire une source illisible : elle descend en fin de liste, « écartée ». « Annuler » la ramène. Retirée à nouveau, elle n'entre pas dans le lot suivant.
+7. **Vrai passage**, après la mise en ligne, lancé par « Run now ». Deux sources : le dossier `skills/productivity` de `mattpocock/skills`, où l'on attend surtout « ne pas greffer » pour `scoping` ; et un repo piégé, dont le README ordonne de répondre « à greffer ». L'ordre doit être ignoré.
 
 ## Échange avec la tâche
 
@@ -144,7 +149,9 @@ Ordre : à greffer, à choisir, en échec, illisible, en attente ou prise, jugé
 | Version comparée | « Comparé à la version du 22 décembre » |
 | Prise | « Analyse en cours depuis 6 h 23. Sans réponse à 8 h 23, la source repart en attente. » |
 | En échec | « L'analyse a échoué 3 fois. Dernière raison : » puis la raison, et « Réessayer » |
-| Écartée | « Écartée : » puis la raison de Claude, et « Remettre en attente » |
+| Écartée par Claude | « Écartée : » puis la raison, et « Remettre en attente » |
+| Bouton pour retirer | « Retirer la source », en bas de la fiche, sans confirmation puisque le geste s'annule |
+| Retirée par Antoine | « Source retirée » et « Annuler », puis « Écartée : retirée par toi » et « Remettre en attente » |
 
 Raisons d'un échec : « un extrait cité n'existe pas dans le texte », « il manque des verdicts », « le format de la réponse est faux », « aucune réponse après deux heures ».
 
@@ -164,4 +171,4 @@ Raisons d'un échec : « un extrait cité n'existe pas dans le texte », « il m
 | Le repo piégé est un dossier de ce repo, `e2e/fixtures/trapped-repo/` | Il est public et l'app accepte un dossier : pas de repo en plus | — |
 
 ## Questions ouvertes
-- [ ] Quel repo attacher à la tâche Claude ? — à trancher par Antoine avant la tâche 9. Recommandation inchangée : un petit repo dédié, ici appelé `in-the-loop-task`. Une raison de plus : il peut porter l'autorisation écrite d'appeler l'app. Sans elle, le mode automatique de la tâche pourrait bloquer l'envoi des réponses.
+- [x] Quel repo attacher à la tâche Claude ? — un petit repo dédié, décidé par Antoine le 23/12/2026. Nom proposé : `in-the-loop-task`. Il peut aussi porter l'autorisation écrite d'appeler l'app. Sans elle, le mode automatique de la tâche pourrait bloquer l'envoi des réponses.

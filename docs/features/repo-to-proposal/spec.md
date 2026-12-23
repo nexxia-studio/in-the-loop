@@ -118,7 +118,7 @@ Quatre écrans : liste des sources avec ajout, fiche d'une source, liste des ski
 Chaque tranche a son dossier, avec ses écrans, ses scénarios et son plan : `/qa` joue ainsi une tranche à la fois. La première demande le socle (phase 7), la connexion et le modèle de données. Les écrans définitifs demandent la charte.
 
 ## Questions ouvertes
-- [ ] Quel repo attacher à la tâche Claude ? — à trancher par Antoine avant la tranche 2. Une tâche Claude Code se crée avec au moins un repo, où elle peut créer des branches `claude/`. Recommandation : un petit repo dédié, qui ne contient que ses consignes. Cela corrigerait une ligne de l'ADR-001.
+- [x] Quel repo attacher à la tâche Claude ? — un petit repo dédié, qui ne contient que ses consignes, décidé par Antoine le 23/12/2026 (ADR-001). Une tâche Claude Code se crée avec au moins un repo, où elle peut créer des branches `claude/`.
 - [x] Hypothèses H1 à H8 — tranchées le 22/12/2026, voir « Données ».
 
 ## Sources
