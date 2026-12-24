@@ -13,6 +13,7 @@ Une tâche planifiée Claude lit et juge, sur l'abonnement d'Antoine. Elle n'a a
 - Mixte, l'app résume et la tâche juge — deux systèmes à maintenir.
 
 ## Conséquences
+- Une tâche Claude Code exige au moins un repo : elle reçoit un petit repo dédié, qui ne contient que ses consignes et ses autorisations (décidé par Antoine le 23/12/2026). Le prompt de référence reste versionné ici.
 - Aucun coût en plus, mais les passages consomment l'abonnement et sautent quand sa limite est atteinte.
 - La fonction est en aperçu : ses limites peuvent changer. L'app signale tout passage manqué.
 - Pas d'analyse immédiate depuis l'app : une source ajoutée attend le passage suivant ou un lancement manuel.

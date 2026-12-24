@@ -11,7 +11,6 @@ Avoir une app en ligne, fermée et testée, sur laquelle la première tranche de
 - Ajouter une source, lire un repo, et toutes les tables autres que `account`.
 - La clé et les routes de la tâche Claude (tranche 2), le module YouTube, l'import de l'artifact.
 - Une page d'inscription, un second compte, la connexion par Google ou GitHub.
-- Un nom de domaine. L'adresse `vercel.app` suffit.
 
 ## Critères d'acceptation
 
@@ -38,6 +37,7 @@ Avoir une app en ligne, fermée et testée, sur laquelle la première tranche de
 ### En ligne
 - [ ] **D1.** La production utilise la branche Neon `production`, les previews la branche `test`.
 - [ ] **D2.** Chaque PR lance lint, typage et tests sans base. Une PR rouge se voit.
+- [ ] **D3.** La production répond en HTTPS sur `loop.nexxia.pro` (ADR-007), et la connexion y fonctionne.
 
 ## Scénarios utilisateur (joués par /qa)
 Tous sur la branche de test, à 390 px.

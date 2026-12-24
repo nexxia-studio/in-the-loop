@@ -1,6 +1,6 @@
 # Parcours SaaS — In the Loop
 
-Dernière mise à jour : 2026-12-22
+Dernière mise à jour : 2026-12-23
 
 ## En deux lignes
 Veille tech automatique qui transforme vidéos et repos en améliorations des skills Claude d'Antoine. Cadrage fait, architecture décidée.
@@ -52,6 +52,7 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 | 2026-12-22 | 7 | Migrations en production lancées par Antoine (ADR-005) | Neon gratuit ne protège pas la branche de production |
 | 2026-12-22 | 7 | Une seule branche de test pour les tests et les previews (ADR-005) | Une branche par preview copierait les données de production |
 | 2026-12-22 | 7 | Connexion par e-mail et mot de passe, inscription fermée (ADR-006) | Neon sait fermer l'inscription dans ce mode |
+| 2026-12-23 | 7 | Production sur loop.nexxia.pro (ADR-007) | Domaine déjà possédé ; un seul enregistrement DNS à ajouter |
 
 ## En attente de preuve
 | Expérience | Seuil fixé | Qui | Pour quand |
@@ -60,8 +61,10 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 
 ## Prochaines actions
 - [ ] Socle : créer la branche Neon `test`, puis exécuter `docs/features/foundation/plan.md` sur le Mac d'Antoine.
+- [ ] Relire les trois tranches de la première boucle : `docs/features/add-repo/`, `judge-source/`, `apply-proposal/`.
 - [ ] Avant l'import : confirmer que l'Impeccable du kit est bien `pbakaus/impeccable`.
-- [ ] Avant la tranche 2 : choisir le repo attaché à la tâche Claude.
+- [x] Choisir le repo attaché à la tâche Claude : un petit repo dédié (Antoine, 23/12).
+- [ ] À la mise en ligne de la tranche 2 : créer ce repo, `in-the-loop-task`.
 - [ ] Quand la boucle tourne : mettre à jour `project-lead` dans `nexxia-skills`, qui décrit encore l'ancien circuit.
 - [ ] Après les quatre écrans : corriger les trois sous-skills de design selon l'essai, puis les copier dans `nexxia-skills`.
 - [x] Phase 7 : adapter à Neon et Drizzle ce que le kit écrivait encore pour Supabase (fait le 22/12).
@@ -69,12 +72,12 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 - [ ] Phase 7 : créer le projet Neon (Francfort), sa branche de test et le projet Vercel.
 - [ ] Phase 7 : poser les garde-fous que les règles supposent (rôle limité, import de la base interdit hors `src/db/`, test de structure, test à deux comptes).
 - [ ] Phase 7 : Antoine crée la clé Google pour l'API YouTube.
-- [ ] Créer l'équipe Linear « In the Loop » et y reporter les décisions.
+- [x] Créer l'équipe Linear « In the Loop » et y reporter les décisions (fait le 23/12).
 
 ## Repères
 - Repo (créé depuis le kit) : nexxia-studio/in-the-loop
 - Stack retenue : Next.js, Drizzle, Neon, Vercel
-- Linear (équipe) : à créer
-- Production : —
+- Linear (équipe) : https://linear.app/nexxia-studio/team/LOOP (mise en ligne : LOOP-9)
+- Production : https://loop.nexxia.pro, prévue, pas encore en ligne (`docs/features/foundation/go-live.md`)
 - Base de données : Neon, projet `in-the-loop` (Francfort)
 - Artifact d'origine : https://claude.ai/artifact/RKuoecTzEFkqUBp9JzTrGZ
