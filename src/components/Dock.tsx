@@ -25,7 +25,7 @@ export function Dock() {
             key={href}
             href={href}
             aria-current={current ? "page" : undefined}
-            className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-dock-item font-semibold lg:flex-none lg:justify-start lg:px-3 ${current ? "bg-foreground/15" : ""}`}
+            className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-dock-item border font-semibold lg:flex-none lg:justify-start lg:px-3 ${current ? "border-control-border bg-foreground/15" : "border-transparent"}`}
           >
             <Icon size={24} aria-hidden />
             {label}

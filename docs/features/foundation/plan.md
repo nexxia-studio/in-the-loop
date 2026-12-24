@@ -56,11 +56,11 @@
     - L'écran de connexion ne suit aucune adresse de retour lue dans l'URL, et envoie en POST.
   - Close le 24/12/2026. Vérifié à la main sur `test` : page après expiration du cache, session d'un autre navigateur fermée après un nouveau mot de passe (60 s de délai au plus), déconnexion puis retour, A3 par appels directs. Aperçu validé. L'intrus sans boucle n'est prouvé que sur le faux Neon des tests.
   - **Non expliqué** : au premier essai de changement de mot de passe, « Sources » est resté affiché dans l'ancienne fenêtre plus d'une minute après. Cause non trouvée : ancienne fenêtre et fenêtre privée impossibles à distinguer, et les requêtes tracées ensuite portaient la nouvelle session. Non reproduit avec Chrome et Safari. À refaire en production (tâche 9).
-- [ ] **8. Écrire les écrans Sources et Skills vides**
+- [x] **8. Écrire les écrans Sources et Skills vides**
   - Fichiers : `src/app/(app)/layout.tsx`, `src/app/(app)/page.tsx`, `src/app/(app)/skills/page.tsx`, `src/components/Dock.tsx`, `src/components/EmptyState.tsx`
   - Test à écrire d'abord : `src/components/Dock.test.tsx` — « indique l'entrée courante »
   - Fini quand : B1 et B2 tenus, parcours entier au clavier. Chaque `page.tsx` de `(app)` appelle `requireAccount()` (un layout ne suffit pas), et un test échoue si une page l'oublie.
-- [ ] **8 bis. Corriger les remarques de la critique et annoncer la panne du service de connexion** [security]
+- [x] **8 bis. Corriger les remarques de la critique et annoncer la panne du service de connexion** [security]
   - Fichiers : `src/app/auth/`, `src/auth/`, `src/app/(app)/error.tsx`, `e2e/`
   - Fini quand : remarques 1 à 6 et 8 de la critique traitées (7 laissée pour la première liste) ; en panne, « service indisponible » pour toute adresse et l'accès reste fermé.
 - [ ] **9. Vérifier chaque PR et mettre en ligne** [security]
@@ -73,7 +73,7 @@
     - Les réponses portent `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` et `Referrer-Policy`.
   - Reporté de la tâche 7, en production : se connecter dans un navigateur, changer le mot de passe dans un autre, puis recharger le premier après plus d'une minute. Attendu : la page de connexion. Sinon, ne pas mettre en ligne.
   - Reporté de la tâche 7 : trancher le blocage possible par un tiers qui connaît l'adresse admise (spec, « Risques ouverts »).
-  - Reporté de la tâche 8 bis : borner l'attente quand Neon Auth accepte la connexion sans répondre (le SDK n'a pas de délai dans le proxy ni à l'envoi).
+  - Reporté de la tâche 8 bis : un délai maximum sur tous les appels à Neon Auth (proxy, connexion, mot de passe oublié). Quand Neon ne répond pas du tout, la page finit par afficher « Le service de connexion est indisponible… » au lieu de rester en attente, et l'accès reste fermé. Test : un appel qui ne répond jamais.
   - Audit de la tâche 6 : créer l'utilisateur d'Antoine dès l'activation de Neon Auth en production et fermer l'inscription avant la mise en ligne ; vérifier qu'il n'y a qu'un utilisateur ; `NEON_AUTH_COOKIE_SECRET` propre à la production ; vérifier que le rôle `app` peut se connecter ; noter dans `gotchas.md` que recréer l'utilisateur Neon donne un compte vide.
 
 ## Relecture

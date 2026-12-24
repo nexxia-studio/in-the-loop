@@ -35,4 +35,14 @@ describe("barre", () => {
     );
     expect(current.map((link) => link.textContent)).toEqual([name]);
   });
+
+  it("entoure d'un bord la seule entrée courante", () => {
+    usePathname.mockReturnValue("/");
+
+    render(<Dock />);
+
+    expect(
+      links().map((link) => link.classList.contains("border-control-border")),
+    ).toEqual([true, false]);
+  });
 });

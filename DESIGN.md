@@ -154,6 +154,7 @@ La profondeur vient du verre. Il en existe trois, et chacun a un rôle.
 
 - **Règle du tri.** Le verre crème veut dire « ça demande ton attention ». Une carte qui n'attend rien de toi reste en verre vert.
 - La barre est presque opaque, parce que des cartes crème défilent dessous et que son texte doit rester lisible.
+- L'entrée courante de la barre porte un fond `foreground` à 15 % et un bord de 1 px `control-border` : le fond seul ne se voit pas assez.
 - Le flou (`backdrop-filter`) se pose seulement là où quelque chose passe derrière : cartes d'une proposition et barre. Dans la liste, il coûterait en fluidité sans rien montrer.
 - Jamais de verre sur du verre, sauf les éléments de la barre.
 - Avec `prefers-reduced-transparency`, ou sans prise en charge du flou, les cartes crème passent en `glass-fallback` uni et la barre devient opaque.
