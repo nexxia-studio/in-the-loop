@@ -71,18 +71,20 @@ Tous sur la branche de test, à 390 px.
 | Adresse ou mot de passe refusé, adresse non admise comprise | « Adresse ou mot de passe incorrect. Réessaie, ou choisis un nouveau mot de passe. » |
 | Champ manquant ou adresse mal formée | Sous le champ : « Écris ton adresse e-mail. » ou « Écris ton mot de passe. » |
 | Trop d'essais | « Trop d'essais. Attends quelques minutes avant de réessayer. » |
-| Service injoignable | « La connexion ne répond pas. Vérifie ton réseau et réessaie. » |
+| Service de connexion injoignable ou en erreur, à l'envoi et à l'arrivée après une session devenue invérifiable | « Le service de connexion est indisponible. Réessaie dans quelques minutes. » Jamais le message de mot de passe incorrect. |
+| Mot de passe saisi | Bouton « Afficher » (puis « Masquer »), icône et mot, sous le champ |
 | Après un nouveau mot de passe | « Mot de passe changé. Connecte-toi. » |
 
 ### Mot de passe oublié (`/auth/reset-password`)
 - Question : comment je choisis un nouveau mot de passe ? Réponse : un code reçu par e-mail. Action : une par étape.
-- Étape 1 : titre « Mot de passe oublié », « Adresse e-mail », « Recevoir un code », lien « Retour à la connexion ».
-- Étape 2 : « Code reçu par e-mail », « Nouveau mot de passe » (8 caractères au moins), « Changer le mot de passe », lien « Demander un nouveau code ». L'adresse saisie est gardée.
+- Étape 1 : titre « Mot de passe oublié », « Adresse e-mail », « Recevoir un code », « J'ai déjà un code » (discret, mène à l'étape 2 sans envoyer de code), lien « Retour à la connexion ».
+- Étape 2 : « Code reçu par e-mail », « Nouveau mot de passe » (8 caractères au moins), « Changer le mot de passe », lien « Demander un nouveau code », lien « Retour à la connexion ». L'adresse saisie est gardée et rappelée sous le titre : « Code pour <adresse> ». Sous le mot de passe : « 8 caractères au moins. » et « Afficher ».
 
 | État | Texte |
 | --- | --- |
 | Envoi | « Envoi en cours », puis « Changement en cours », bouton désactivé |
 | Code demandé, adresse connue ou non | « Si cette adresse a un compte, un code vient de partir. Regarde aussi les indésirables. » |
+| Code laissé vide | Sous le champ : « Écris le code reçu par e-mail. » |
 | Code faux ou expiré | « Code incorrect ou expiré. Demande un nouveau code. » |
 | Mot de passe trop court | « Choisis au moins 8 caractères. » |
 | Mot de passe trop long | « Choisis 128 caractères au plus. » |
@@ -110,8 +112,9 @@ Tous sur la branche de test, à 390 px.
 
 ### Commun à Sources et Skills
 - Barre : « Sources » et « Skills », icône et mot. L'entrée courante se distingue par un fond, pas par la couleur seule (`DESIGN.md` ne le prévoit pas). En bas sur téléphone, en colonne à gauche à partir de 1 024 px.
-- Erreur (base qui ne répond pas) : « Cet écran ne s'est pas chargé. Vérifie ton réseau et réessaie. », bouton « Réessayer », désactivé pendant le nouvel essai. La barre reste.
-- Service de connexion injoignable : retour à la connexion, comme sans session. L'accès reste fermé.
+- Erreur (base qui ne répond pas) : titre « Chargement impossible », « Cet écran ne s'est pas chargé. Réessaie dans un instant. », bouton « Réessayer », désactivé pendant le nouvel essai. La barre reste.
+- Service de connexion injoignable : retour à la connexion, qui l'annonce comme indisponible. L'accès reste fermé.
+- Après un envoi refusé, le focus clavier revient dans le formulaire.
 - Chargement : rien au socle, les écrans n'ont aucune donnée à attendre. L'état arrive avec la première liste.
 - Aucun pêche, aucune date d'analyse (aucune analyse n'existe).
 
