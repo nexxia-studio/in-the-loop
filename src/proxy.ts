@@ -8,13 +8,17 @@ const authMiddleware = auth.middleware({ loginUrl: "/auth/sign-in" });
 
 export default async function proxy(request: NextRequest) {
   const response = await authMiddleware(request);
-  // Une action serveur redirigée ne s'exécute pas : « Se déconnecter », cliqué pendant une panne,
-  // laisserait les cookies. La laisser passer n'ouvre rien : une action s'exécute déjà depuis la
-  // connexion (ADR-008), d'où chacune vérifie elle-même ses droits par requireAccount().
+  // Une action redirigée ne s'exécute pas : « Se déconnecter », cliqué sur « / » pendant une panne,
+  // laisserait les cookies. Seul ce POST passe. signOut ne vérifie aucun droit ; une autre action
+  // postée là est relayée par Next vers sa page, ce que la connexion permet déjà (ADR-008). Les
+  // actions des écrans de l'app appellent requireAccount() (tests/server-actions.test.ts).
+  const location = response.headers.get("location");
   if (
     request.method === "POST" &&
     request.headers.has("next-action") &&
-    response.headers.has("location")
+    request.nextUrl.pathname === "/" &&
+    location &&
+    new URL(location, request.url).pathname === "/auth/sign-in"
   ) {
     return NextResponse.next();
   }

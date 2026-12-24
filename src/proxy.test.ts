@@ -53,12 +53,16 @@ describe("proxy", () => {
 
   const toSignIn = () =>
     NextResponse.redirect("https://app.exemple.test/auth/sign-in");
-  const post = (headers: Record<string, string>) =>
-    new NextRequest("https://app.exemple.test/", { method: "POST", headers });
+  const post = (headers: Record<string, string>, path = "/") =>
+    new NextRequest(`https://app.exemple.test${path}`, {
+      method: "POST",
+      headers,
+    });
 
   it("laisse passer une action serveur sans session vérifiable, pour que la déconnexion s'exécute", async () => {
     // La redirigée, elle ne s'exécuterait pas : les cookies resteraient dans le navigateur.
-    // Aucun accès de plus : une action s'exécute déjà depuis la connexion (ADR-008).
+    // Seul le POST sur « / », où la déconnexion est enregistrée, passe. Aucun accès de plus : ce que
+    // Next exécute depuis là s'exécute déjà depuis la connexion (ADR-008).
     middleware.mockResolvedValue(toSignIn());
 
     const response = await proxy(post({ "next-action": "a1b2" }));
@@ -76,4 +80,22 @@ describe("proxy", () => {
 
     expect(response).toBe(answer);
   });
+
+  it.each([
+    ["vers un autre écran", "/skills", toSignIn()],
+    [
+      "vers une autre destination",
+      "/",
+      NextResponse.redirect("https://app.exemple.test/"),
+    ],
+  ])(
+    "garde la redirection d'une action serveur %s",
+    async (_, path, answer) => {
+      middleware.mockResolvedValue(answer);
+
+      const response = await proxy(post({ "next-action": "a1b2" }, path));
+
+      expect(response).toBe(answer);
+    },
+  );
 });

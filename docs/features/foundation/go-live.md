@@ -126,6 +126,7 @@ Prérequis : la règle `limite-post` est publiée (étape 4).
 - [ ] « Mot de passe oublié » envoie un code et permet de choisir le mot de passe. Sinon, appliquer le repli retenu à la tâche 6 (tableau « À vérifier » de la [spec](spec.md)).
 - [ ] Après connexion, « Sources » s'affiche vide.
 - [ ] Se connecter dans un navigateur, changer le mot de passe dans un autre, recharger le premier après plus d'une minute : page de connexion. Sinon, ne pas rester en ligne.
+- [ ] Après une longue inactivité (une nuit), se connecter : la connexion doit aboutir. Si « Le service de connexion est indisponible » apparaît à tort, Neon met plus de temps à se réveiller : relever `AUTH_TIMEOUT_MS` (`src/auth/fetch-timeout.ts`). La lecture de session du SDK garde ses 3 secondes, non réglables.
 - [ ] La limite répond : la commande suivante finit par des `429` (envois vides, rien ne part vers Neon). Attendre ensuite 10 minutes avant de se connecter depuis le même réseau.
 
 ```bash

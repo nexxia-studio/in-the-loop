@@ -133,20 +133,32 @@ async function changePassword(
     applyCode(parsed.data.email, code, password),
     wait(800),
   ]);
-  if (message) return { step: "code", email: parsed.data.email, message };
+  if (message) {
+    // Envoi abandonné ou en panne : Neon a pu appliquer le mot de passe. Un seul essai, qui ne
+    // réussit qu'avec le nouveau. Une autre adresse ne reçoit jamais « indisponible » d'ici là.
+    const applied =
+      message === messages.unreachable &&
+      (await tryCloseSessions({ email: parsed.data.email, password }));
+    if (!applied) return { step: "code", email: parsed.data.email, message };
+    await clearSessionCookies();
+    redirect("/auth/sign-in?changed=1");
+  }
 
   const closed = await closeSessions({ email: parsed.data.email, password });
   await clearSessionCookies();
   redirect(`/auth/sign-in?changed=${closed ? "1" : "sessions-ouvertes"}`);
 }
 
+function tryCloseSessions(credentials: { email: string; password: string }) {
+  return revokeAllSessions(credentials).catch(() => false);
+}
+
 // Une session ouverte avant le changement ne doit plus marcher. Deux essais au plus, espacés
 // des 10 secondes que Neon demande après un refus pour excès d'essais.
 async function closeSessions(credentials: { email: string; password: string }) {
-  const attempt = () => revokeAllSessions(credentials).catch(() => false);
-  if (await attempt()) return true;
+  if (await tryCloseSessions(credentials)) return true;
   await wait(10_000);
-  if (await attempt()) return true;
+  if (await tryCloseSessions(credentials)) return true;
   console.error("Sessions non fermées après un changement de mot de passe.");
   return false;
 }

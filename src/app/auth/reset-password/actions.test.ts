@@ -184,7 +184,6 @@ describe("resetPassword", () => {
     ["un code refusé", "antoine@exemple.test", rejected(400), wrongCode],
     ["une adresse non admise", "intrus@exemple.test", ok, wrongCode],
     ["trop d'essais", "antoine@exemple.test", rejected(429), tooMany],
-    ["une panne", "antoine@exemple.test", rejected(500), unreachable],
   ])("reste à l'étape 2 sur %s", async (_, email, answer, message) => {
     changePassword.mockResolvedValue(answer);
 
@@ -271,6 +270,60 @@ describe("resetPassword", () => {
 
     expect(result).toEqual({ step: "email", email: "antoine@exemple.test" });
     expect(sendCode).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["rend une panne", () => changePassword.mockResolvedValue(rejected(502))],
+    ["est abandonné", () => changePassword.mockRejectedValue(new Error())],
+  ])(
+    "annonce le mot de passe changé quand l'envoi %s alors que Neon l'a appliqué",
+    async (_, fail) => {
+      fail();
+
+      const result = submit();
+
+      await expect(result).rejects.toMatchObject({
+        digest: expect.stringContaining(";/auth/sign-in?changed=1;"),
+      });
+      expect(revokeAllSessions.mock.calls).toEqual([
+        [{ email: "antoine@exemple.test", password: "assez-long" }],
+      ]);
+      expect(clearSessionCookies).toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ["refusé", () => revokeAllSessions.mockResolvedValue(false)],
+    ["en erreur", () => revokeAllSessions.mockRejectedValue(new Error())],
+  ])(
+    "reste « indisponible » après un seul essai %s avec le nouveau mot de passe",
+    async (_, fail) => {
+      changePassword.mockRejectedValue(new Error());
+      fail();
+
+      const result = await submit();
+
+      expect(result).toEqual({
+        step: "code",
+        email: "antoine@exemple.test",
+        message: unreachable,
+      });
+      expect(revokeAllSessions).toHaveBeenCalledTimes(1);
+      expect(wait).not.toHaveBeenCalledWith(10_000);
+      expect(clearSessionCookies).not.toHaveBeenCalled();
+    },
+  );
+
+  it("n'essaie pas le mot de passe d'une adresse non admise pendant une panne", async () => {
+    changePassword.mockRejectedValue(new Error());
+
+    const result = await resetPassword(
+      start,
+      change("intrus@exemple.test", "123456", "assez-long"),
+    );
+
+    expect(result.message).toBe(wrongCode);
+    expect(revokeAllSessions).not.toHaveBeenCalled();
   });
 
   const outages = [

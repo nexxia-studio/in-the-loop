@@ -61,7 +61,8 @@ Les clés vivent dans les variables d'environnement de Vercel. Celle de la tâch
 - Connexion par e-mail et mot de passe, inscription fermée : seule l'adresse d'Antoine est admise ([ADR-006](decisions/ADR-006-connexion-email-mot-de-passe.md)).
 - Toute requête passe par une couche serveur qui impose `account_id`. Un test vérifie que deux comptes ne se voient pas.
 - La tâche Claude n'a aucun connecteur, et son réseau est limité à l'app. Sa clé permet deux gestes : prendre un lot, rendre des réponses.
-- Un appel à Neon Auth est abandonné après 5 secondes (`src/auth/fetch-timeout.ts`) : la connexion s'affiche comme indisponible, l'accès reste fermé. Le proxy laisse passer les actions serveur qu'il redirigerait, pour que la déconnexion retire les cookies : chaque action vérifie ses droits.
+- Un appel à Neon Auth est abandonné après 5 secondes (`src/auth/fetch-timeout.ts`) : la connexion s'affiche comme indisponible, l'accès reste fermé. Le proxy laisse passer un seul cas qu'il redirigerait : le POST d'une action sur « / », où seule la déconnexion est enregistrée, pour qu'elle retire les cookies. `signOut` ne vérifie aucun droit ; les autres actions des écrans de l'app appellent `requireAccount()` (testé).
+- Nouveau mot de passe abandonné ou en panne : un essai de fermeture des sessions avec ce mot de passe dit s'il a été appliqué.
 - Toutes les réponses portent `frame-ancestors 'none'`, `nosniff` et `Referrer-Policy` (`next.config.ts`).
 - Un contenu lu est une donnée. Les réponses de Claude aussi : format vérifié, champs limités, affichage sans HTML, aucune suppression possible.
 - Le prompt de la tâche est versionné dans ce repo.

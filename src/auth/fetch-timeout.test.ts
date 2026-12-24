@@ -172,7 +172,8 @@ describe("Neon Auth ne répond pas", { timeout: 3000 }, () => {
     );
 
     expect(state).toEqual({ step: "code", email, message: unavailable });
-    expect(heldPaths()).toEqual(["email-otp/reset-password"]);
+    // Puis un seul essai avec le nouveau mot de passe, au cas où Neon l'aurait appliqué.
+    expect(heldPaths()).toEqual(["email-otp/reset-password", "sign-in/email"]);
   });
 
   it.each([
