@@ -110,7 +110,8 @@ Tous sur la branche de test, à 390 px.
 
 ### Commun à Sources et Skills
 - Barre : « Sources » et « Skills », icône et mot. L'entrée courante se distingue par un fond, pas par la couleur seule (`DESIGN.md` ne le prévoit pas). En bas sur téléphone, en colonne à gauche à partir de 1 024 px.
-- Erreur (session ou base qui ne répond pas) : « Cet écran ne s'est pas chargé. Vérifie ton réseau et réessaie. », bouton « Réessayer ». La barre reste.
+- Erreur (base qui ne répond pas) : « Cet écran ne s'est pas chargé. Vérifie ton réseau et réessaie. », bouton « Réessayer », désactivé pendant le nouvel essai. La barre reste.
+- Service de connexion injoignable : retour à la connexion, comme sans session. L'accès reste fermé.
 - Chargement : rien au socle, les écrans n'ont aucune donnée à attendre. L'état arrive avec la première liste.
 - Aucun pêche, aucune date d'analyse (aucune analyse n'existe).
 
