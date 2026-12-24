@@ -8,7 +8,7 @@ Un tiers qui connaît l'adresse admise peut donc épuiser ses essais et bloquer 
 Le dépôt est public : une adresse écrite ici ou dans un commit est connue.
 
 ## Décision
-1. En production, `ALLOWED_EMAIL` est un alias réservé à cette app. Il n'est écrit dans aucun fichier, commit, ticket ou conversation : seulement dans Neon et dans Vercel. Les previews gardent l'adresse actuelle.
+1. En production, `ALLOWED_EMAIL` est un alias réservé à cette app, avec une partie aléatoire. Il n'est écrit dans aucun fichier, commit, ticket ou conversation : seulement dans Neon et dans Vercel. Les previews gardent l'adresse actuelle.
 2. Une règle du pare-feu Vercel limite les POST par visiteur, créée avant la mise en ligne.
 
 | Champ | Valeur |
@@ -30,6 +30,7 @@ Le dépôt est public : une adresse écrite ici ou dans un commit est connue.
 - L'offre Hobby permet une règle de limite par projet : elle est prise.
 - La règle ne protège pas d'un attaquant à plusieurs adresses IP. Seul l'alias le fait, tant qu'il reste secret.
 - Au-delà de la limite, l'écran de connexion n'a pas de message prévu : la réponse 429 vient de Vercel, pas de l'app.
+- À vérifier chez Vercel : les compteurs seraient tenus par région, et en IPv6 changer d'adresse est facile.
 - Les GET ne sont pas limités. Un visiteur avec un faux cookie de session fait toujours partir un appel à Neon par page.
 - La tâche Claude (tranche 2) enverra des POST : ajuster la condition à ce moment, en n'excluant que ses chemins exacts.
 - Un code de réinitialisation part vers l'alias : il doit arriver dans la boîte d'Antoine.

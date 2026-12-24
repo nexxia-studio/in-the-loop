@@ -42,7 +42,7 @@ neon connection-string production --role-name neondb_owner --psql -- -c "ALTER R
 ```
 
 ## 3. Préparer la connexion
-Remplacer `TON_ALIAS` par un alias réservé à la production (ADR-008) : il doit arriver dans ta boîte et ne servir nulle part ailleurs. Ne l'écrire dans aucun fichier, commit ou conversation. L'inscription se ferme avant que l'app soit en ligne.
+Remplacer `TON_ALIAS` par un alias réservé à la production (ADR-008) : il doit arriver dans ta boîte, ne servir nulle part ailleurs et contenir une partie aléatoire. Un alias devinable (`+loop` sur une adresse connue, `loop@…`) ne protège pas : le dépôt, le domaine et l'auteur des commits sont publics. Ne l'écrire dans aucun fichier, commit ou conversation. L'inscription se ferme avant que l'app soit en ligne.
 
 ```bash
 neon neon-auth enable --branch production
@@ -83,6 +83,9 @@ openssl rand -base64 32 | tr -d '\n' | pbcopy
 ```
 
 L'adresse du rôle propriétaire ne va jamais dans Vercel (ADR-005).
+
+### Fermer les déploiements de forks
+Le dépôt est public. Vercel → projet → Settings → Git : la protection des forks doit être active, sinon une PR externe tourne avec les variables Preview. GitHub → Settings → Actions → General : exiger l'approbation des workflows des contributeurs externes.
 
 ### Créer la règle du pare-feu
 Avant de fusionner et de brancher le domaine : dès la fusion, la production répond sur son adresse `vercel.app`.
