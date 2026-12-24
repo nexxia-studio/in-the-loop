@@ -92,6 +92,28 @@ Tous sur la branche de test, à 390 px.
 ### Se déconnecter
 - Tâche 7 : un bouton discret « Se déconnecter » sur « Sources », sans bouton crème. La barre du bas arrive en tâche 8.
 
+### Sources (`/`)
+- Question : qu'est-ce qui est à greffer ? Réponse : au socle, rien, faute de source. Action : aucune (l'ajout arrive avec la tranche suivante).
+- Dans l'ordre : titre « Sources », l'état vide, « Se déconnecter » (discret), la barre.
+
+| État | Texte |
+| --- | --- |
+| Vide, première fois (le seul cas du socle) | « Aucune source pour l'instant. » puis « Tu ne peux pas encore en ajouter : c'est la prochaine étape du projet. » |
+
+### Skills (`/skills`)
+- Question : quel skill attend quelque chose de moi ? Réponse : au socle, aucun. Action : aucune.
+- Dans l'ordre : titre « Skills », l'état vide, la barre.
+
+| État | Texte |
+| --- | --- |
+| Vide, première fois | « Aucun skill suivi pour l'instant. » puis « Chaque skill affichera ici le nombre de sources à greffer. » |
+
+### Commun à Sources et Skills
+- Barre : « Sources » et « Skills », icône et mot. L'entrée courante se distingue par un fond, pas par la couleur seule (`DESIGN.md` ne le prévoit pas). En bas sur téléphone, en colonne à gauche à partir de 1 024 px.
+- Erreur (session ou base qui ne répond pas) : « Cet écran ne s'est pas chargé. Vérifie ton réseau et réessaie. », bouton « Réessayer ». La barre reste.
+- Chargement : rien au socle, les écrans n'ont aucune donnée à attendre. L'état arrive avec la première liste.
+- Aucun pêche, aucune date d'analyse (aucune analyse n'existe).
+
 ## À vérifier pendant le socle
 Points que la documentation ne tranche pas. Chacun a un repli.
 
