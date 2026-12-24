@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Alert } from "@/components/Alert";
 import { Field } from "@/components/Field";
@@ -24,6 +24,8 @@ export function ResetPasswordForm() {
   const initial: ResetState = { step: "email" };
   const [state, action, pending] = useActionState(resetPassword, initial);
   const asking = state.step === "email";
+  // Le bouton d'envoi utilisé : « J'ai déjà un code » n'envoie rien, rien ne doit l'annoncer.
+  const [intent, setIntent] = useState<string>();
   // Le champ à reprendre après un envoi. À l'étape 1, l'adresse n'est dans l'état qu'après un
   // envoi : rien ne bouge à l'arrivée.
   const resume = asking
@@ -35,6 +37,10 @@ export function ResetPasswordForm() {
     <form
       ref={form}
       action={action}
+      onSubmit={(event) => {
+        const { submitter } = event.nativeEvent as SubmitEvent;
+        setIntent(submitter?.getAttribute("value") ?? undefined);
+      }}
       // React 19 vide le formulaire après chaque action : la saisie doit rester après une erreur.
       onReset={(event) => event.preventDefault()}
       noValidate
@@ -66,7 +72,9 @@ export function ResetPasswordForm() {
             disabled={pending}
             className="mt-2"
           >
-            {pending ? "Envoi en cours" : "Recevoir un code"}
+            {pending && intent !== "have-code"
+              ? "Envoi en cours"
+              : "Recevoir un code"}
           </Button>
           <button
             type="submit"

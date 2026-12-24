@@ -6,6 +6,8 @@ import { signIn } from "./actions";
 // Neon et les cookies de la requête : les seules frontières remplacées.
 const upstream = vi.hoisted(() => vi.fn());
 const clearSessionCookies = vi.hoisted(() => vi.fn());
+// La sonde de disponibilité passe par `fetch`, pas par le SDK.
+const probe = vi.fn();
 vi.mock("@/auth/server", () => ({ auth: { signIn: { email: upstream } } }));
 vi.mock("@/auth/session-cookies", () => ({ clearSessionCookies }));
 vi.mock("node:timers/promises", () => ({ setTimeout: async () => {} }));
@@ -37,6 +39,9 @@ describe("signIn", () => {
     vi.stubEnv("ALLOWED_EMAIL", "antoine@exemple.test");
     upstream.mockReset();
     clearSessionCookies.mockReset();
+    probe.mockReset().mockResolvedValue(new Response("{}"));
+    vi.stubGlobal("fetch", probe);
+    vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   it("répond pareil à un mot de passe refusé et à une adresse non admise, saisie gardée", async () => {
@@ -128,6 +133,34 @@ describe("signIn", () => {
         password: "Écris ton mot de passe.",
       });
       expect(upstream).not.toHaveBeenCalled();
+    },
+  );
+
+  const outages = [
+    [
+      "répond 503",
+      () => probe.mockResolvedValue(new Response("", { status: 503 })),
+    ],
+    ["est injoignable", () => probe.mockRejectedValue(new TypeError())],
+  ] as const;
+
+  it.each(outages)(
+    "dit la même chose à toute adresse quand le service %s",
+    async (_, fail) => {
+      fail();
+
+      for (const [email, password] of [
+        ["antoine@exemple.test", "x"],
+        ["intrus@exemple.test", "x"],
+        ["antoine@exemple.test", "a".repeat(129)],
+      ]) {
+        const result = await signIn({}, form(email, password));
+
+        expect(result).toEqual({ email, message: unreachable });
+      }
+      expect(upstream).not.toHaveBeenCalled();
+      for (const [url] of probe.mock.calls)
+        expect(url).toBe("https://auth.exemple.test/.well-known/jwks.json");
     },
   );
 });

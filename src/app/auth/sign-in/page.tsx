@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { messages } from "@/auth/messages";
-import { isAuthServiceDown } from "@/auth/service-down";
+import { isSessionUnverifiable } from "@/auth/service-down";
 import { Alert } from "@/components/Alert";
 import { Notice } from "@/components/Notice";
 
@@ -19,7 +19,7 @@ export default async function SignInPage({
   searchParams: Promise<{ changed?: string }>;
 }) {
   const { changed } = await searchParams;
-  const down = await isAuthServiceDown();
+  const down = await isSessionUnverifiable();
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-6">

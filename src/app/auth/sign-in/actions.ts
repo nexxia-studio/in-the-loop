@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { messages, outage } from "@/auth/messages";
 import { auth } from "@/auth/server";
+import { isAuthServiceDown } from "@/auth/service-down";
 import { clearSessionCookies } from "@/auth/session-cookies";
 import { readEnv } from "@/env";
 
@@ -51,6 +52,8 @@ export async function signIn(
 
 // Rend le message de refus, ou rien quand la session est ouverte.
 async function attempt(credentials: z.infer<typeof schema>) {
+  // Avant tout refus : en panne, personne ne lit « incorrect ».
+  if (await isAuthServiceDown()) return messages.unreachable;
   // Une autre adresse ne part pas chez Neon : un tiers n'y consomme pas les essais d'Antoine,
   // dont les appels partent tous de la même adresse IP, celle du serveur.
   if (credentials.email !== readEnv().ALLOWED_EMAIL) return messages.refused;

@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// Uniquement des adresses en @example.com : l'app les refuse sans interroger Neon,
-// donc aucun essai, aucun code et aucune inscription ne partent d'ici.
+// Uniquement des adresses en @example.com : l'app les refuse sans les envoyer à Neon (seules ses
+// clés publiques sont lues), donc aucun essai, aucun code et aucune inscription ne partent d'ici.
 const refused =
   "Adresse ou mot de passe incorrect. Réessaie, ou choisis un nouveau mot de passe.";
 

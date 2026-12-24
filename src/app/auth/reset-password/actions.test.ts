@@ -7,6 +7,8 @@ const sendCode = vi.hoisted(() => vi.fn());
 const changePassword = vi.hoisted(() => vi.fn());
 const revokeAllSessions = vi.hoisted(() => vi.fn());
 const clearSessionCookies = vi.hoisted(() => vi.fn());
+// La sonde de disponibilité passe par `fetch`, pas par le SDK.
+const probe = vi.fn();
 vi.mock("@/auth/server", () => ({
   auth: {
     emailOtp: {
@@ -49,6 +51,9 @@ describe("resetPassword", () => {
     changePassword.mockReset().mockResolvedValue(ok);
     revokeAllSessions.mockReset().mockResolvedValue(true);
     clearSessionCookies.mockReset();
+    probe.mockReset().mockResolvedValue(new Response("{}"));
+    vi.stubGlobal("fetch", probe);
+    vi.spyOn(console, "error").mockImplementation(() => {});
     wait.mockClear();
   });
 
@@ -267,4 +272,34 @@ describe("resetPassword", () => {
     expect(result).toEqual({ step: "email", email: "antoine@exemple.test" });
     expect(sendCode).not.toHaveBeenCalled();
   });
+
+  const outages = [
+    [
+      "répond 503",
+      () => probe.mockResolvedValue(new Response("", { status: 503 })),
+    ],
+    ["est injoignable", () => probe.mockRejectedValue(new TypeError())],
+  ] as const;
+
+  it.each(outages)(
+    "dit la même chose à toute adresse quand le service %s",
+    async (_, fail) => {
+      fail();
+
+      for (const email of ["antoine@exemple.test", "intrus@exemple.test"]) {
+        const asked = await resetPassword(start, request(email));
+        const changed = await resetPassword(
+          start,
+          change(email, "123456", "assez-long"),
+        );
+
+        expect(asked).toEqual({ step: "email", email, message: unreachable });
+        expect(changed).toEqual({ step: "code", email, message: unreachable });
+      }
+      expect(sendCode).not.toHaveBeenCalled();
+      expect(changePassword).not.toHaveBeenCalled();
+      for (const [url] of probe.mock.calls)
+        expect(url).toBe("https://auth.exemple.test/.well-known/jwks.json");
+    },
+  );
 });

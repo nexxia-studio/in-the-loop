@@ -7,6 +7,7 @@ import { z } from "zod";
 import { messages, outage } from "@/auth/messages";
 import { revokeAllSessions } from "@/auth/revoke-sessions";
 import { auth } from "@/auth/server";
+import { isAuthServiceDown } from "@/auth/service-down";
 import { clearSessionCookies } from "@/auth/session-cookies";
 import { readEnv } from "@/env";
 
@@ -84,6 +85,7 @@ function enterCode(email: string): ResetState {
 }
 
 async function sendCode(email: string) {
+  if (await isAuthServiceDown()) return messages.unreachable;
   if (email !== readEnv().ALLOWED_EMAIL) return;
 
   try {
@@ -140,6 +142,7 @@ async function closeSessions(credentials: { email: string; password: string }) {
 
 // La réinitialisation par code, et non par lien : elle seule vérifie l'adresse chez Neon.
 async function applyCode(email: string, otp: string, password: string) {
+  if (await isAuthServiceDown()) return messages.unreachable;
   if (email !== readEnv().ALLOWED_EMAIL) return messages.wrongCode;
 
   try {
