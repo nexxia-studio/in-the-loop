@@ -136,7 +136,7 @@ Réponses au 23/12/2026 (tâche 6) :
 4. **Adresses de preview** — d'après la documentation Neon, non testé : les domaines de confiance sont réglés par branche, un joker n'est admis que comme premier label entier. Ne jamais ajouter `https://*.vercel.app` : ajouter à l'identique une adresse de preview fixe. La même liste filtre l'en-tête `Origin` à la connexion. `localhost` est autorisé d'office sur `test`.
 
 ## Risques ouverts
-- **À trancher par Antoine.** Un tiers qui connaît l'adresse admise peut consommer ses essais : tous les appels partent de l'adresse IP du serveur. Le message « Trop d'essais » (429), ou la durée de réponse, peut aussi désigner cette adresse, car les autres ne sont jamais envoyées aux routes de connexion de Neon.
+- **À trancher par Antoine.** Un tiers qui connaît l'adresse admise peut consommer ses essais : tous les appels partent de l'adresse IP du serveur. Le message « Trop d'essais » (429), ou la durée de réponse, peut aussi désigner cette adresse, car les autres ne sont jamais envoyées aux routes de connexion de Neon. Panne partielle (clés publiques qui répondent, routes de connexion en 5xx) : l'adresse admise lit « indisponible », les autres « incorrect ».
 - Effet concret de ce blocage : Antoine peut être empêché de se connecter et de réinitialiser son mot de passe. Trois codes faux annulent son code en cours (lu dans Better Auth 1.7.31, non mesuré chez Neon).
 - **À trancher par Antoine avant la mise en ligne.** Un tiers qui connaît l'adresse peut tenter de deviner le code : 6 chiffres, 5 minutes, 3 essais par code, compteur remis à zéro à chaque demande. Avec les valeurs lues, environ 0,4 % de réussite par jour ; calcul non mesuré.
 
