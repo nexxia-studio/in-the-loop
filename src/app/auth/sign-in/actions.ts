@@ -17,11 +17,7 @@ export type SignInState = {
 };
 
 const schema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.email(messages.missingEmail)),
+  email: z.string().trim().toLowerCase().pipe(z.email(messages.missingEmail)),
   password: z.string().min(1, messages.missingPassword),
 });
 
@@ -42,6 +38,11 @@ export async function signIn(
     };
   }
 
+  // Sonde avant le plancher, et avant tout refus : en panne, personne ne lit « incorrect ».
+  if (await isAuthServiceDown()) {
+    return { email, message: messages.unreachable };
+  }
+
   // Durée plancher : atténue l'écart de temps avec l'adresse admise, sans l'effacer.
   const [message] = await Promise.all([attempt(parsed.data), wait(800)]);
   if (message) return { email, message };
@@ -52,8 +53,6 @@ export async function signIn(
 
 // Rend le message de refus, ou rien quand la session est ouverte.
 async function attempt(credentials: z.infer<typeof schema>) {
-  // Avant tout refus : en panne, personne ne lit « incorrect ».
-  if (await isAuthServiceDown()) return messages.unreachable;
   // Une autre adresse ne part pas chez Neon : un tiers n'y consomme pas les essais d'Antoine,
   // dont les appels partent tous de la même adresse IP, celle du serveur.
   if (credentials.email !== readEnv().ALLOWED_EMAIL) return messages.refused;

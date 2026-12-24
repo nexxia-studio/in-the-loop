@@ -24,7 +24,8 @@ export function ResetPasswordForm() {
   const initial: ResetState = { step: "email" };
   const [state, action, pending] = useActionState(resetPassword, initial);
   const asking = state.step === "email";
-  // Le bouton d'envoi utilisé : « J'ai déjà un code » n'envoie rien, rien ne doit l'annoncer.
+  // Le bouton utilisé : « J'ai déjà un code » et « Demander un nouveau code » ne font que changer
+  // d'étape, rien ne doit annoncer un envoi ou un changement.
   const [intent, setIntent] = useState<string>();
   // Le champ à reprendre après un envoi. À l'étape 1, l'adresse n'est dans l'état qu'après un
   // envoi : rien ne bouge à l'arrivée.
@@ -127,7 +128,9 @@ export function ResetPasswordForm() {
             disabled={pending}
             className="mt-2"
           >
-            {pending ? "Changement en cours" : "Changer le mot de passe"}
+            {pending && intent !== "restart"
+              ? "Changement en cours"
+              : "Changer le mot de passe"}
           </Button>
           <button
             type="submit"

@@ -67,6 +67,11 @@ async function requestCode(email: string): Promise<ResetState> {
     return { step: "email", email, errors: { email: messages.missingEmail } };
   }
 
+  // La sonde passe avant le plancher : elle ne doit pas absorber une partie de sa durée.
+  if (await isAuthServiceDown()) {
+    return { step: "email", email, message: messages.unreachable };
+  }
+
   // Même réponse quand tout va bien, et une durée plancher qui atténue l'écart sans l'effacer :
   // voir le risque ouvert dans la spec.
   const [message] = await Promise.all([sendCode(parsed.data), wait(800)]);
@@ -85,7 +90,6 @@ function enterCode(email: string): ResetState {
 }
 
 async function sendCode(email: string) {
-  if (await isAuthServiceDown()) return messages.unreachable;
   if (email !== readEnv().ALLOWED_EMAIL) return;
 
   try {
@@ -118,6 +122,13 @@ async function changePassword(
   }
 
   const { code, password } = parsed.data;
+  if (await isAuthServiceDown()) {
+    return {
+      step: "code",
+      email: parsed.data.email,
+      message: messages.unreachable,
+    };
+  }
   const [message] = await Promise.all([
     applyCode(parsed.data.email, code, password),
     wait(800),
@@ -142,7 +153,6 @@ async function closeSessions(credentials: { email: string; password: string }) {
 
 // La réinitialisation par code, et non par lien : elle seule vérifie l'adresse chez Neon.
 async function applyCode(email: string, otp: string, password: string) {
-  if (await isAuthServiceDown()) return messages.unreachable;
   if (email !== readEnv().ALLOWED_EMAIL) return messages.wrongCode;
 
   try {

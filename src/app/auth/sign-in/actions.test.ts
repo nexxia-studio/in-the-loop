@@ -10,7 +10,8 @@ const clearSessionCookies = vi.hoisted(() => vi.fn());
 const probe = vi.fn();
 vi.mock("@/auth/server", () => ({ auth: { signIn: { email: upstream } } }));
 vi.mock("@/auth/session-cookies", () => ({ clearSessionCookies }));
-vi.mock("node:timers/promises", () => ({ setTimeout: async () => {} }));
+const wait = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("node:timers/promises", () => ({ setTimeout: wait }));
 
 const refused =
   "Adresse ou mot de passe incorrect. Réessaie, ou choisis un nouveau mot de passe.";
@@ -39,6 +40,7 @@ describe("signIn", () => {
     vi.stubEnv("ALLOWED_EMAIL", "antoine@exemple.test");
     upstream.mockReset();
     clearSessionCookies.mockReset();
+    wait.mockClear();
     probe.mockReset().mockResolvedValue(new Response("{}"));
     vi.stubGlobal("fetch", probe);
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -163,4 +165,17 @@ describe("signIn", () => {
         expect(url).toBe("https://auth.exemple.test/.well-known/jwks.json");
     },
   );
+
+  it("ne lance le plancher de durée qu'après la sonde", async () => {
+    let answer: (response: Response) => void = () => {};
+    probe.mockReturnValue(new Promise<Response>((done) => (answer = done)));
+
+    const result = signIn({}, form("intrus@exemple.test", "x"));
+    await new Promise((done) => setImmediate(done));
+
+    expect(wait).not.toHaveBeenCalled();
+    answer(new Response("{}"));
+    await result;
+    expect(wait).toHaveBeenCalledWith(800);
+  });
 });

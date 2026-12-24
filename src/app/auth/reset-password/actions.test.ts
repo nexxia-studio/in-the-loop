@@ -302,4 +302,26 @@ describe("resetPassword", () => {
         expect(url).toBe("https://auth.exemple.test/.well-known/jwks.json");
     },
   );
+
+  it.each([
+    ["la demande de code", request("intrus@exemple.test")],
+    [
+      "le nouveau mot de passe",
+      change("intrus@exemple.test", "123456", "assez-long"),
+    ],
+  ])(
+    "ne lance le plancher de durée qu'après la sonde, pour %s",
+    async (_, data) => {
+      let answer: (response: Response) => void = () => {};
+      probe.mockReturnValue(new Promise<Response>((done) => (answer = done)));
+
+      const result = resetPassword(start, data);
+      await new Promise((done) => setImmediate(done));
+
+      expect(wait).not.toHaveBeenCalled();
+      answer(new Response("{}"));
+      await result;
+      expect(wait).toHaveBeenCalledWith(800);
+    },
+  );
 });
