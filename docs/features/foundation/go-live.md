@@ -1,0 +1,122 @@
+# Mettre en ligne sur loop.nexxia.pro
+
+Tâche 9 du [plan](plan.md), pas à pas. Adresse décidée dans l'[ADR-007](../../decisions/ADR-007-adresse-loop-nexxia-pro.md). Commandes tirées des docs Neon et Vercel lues le 23/12/2026, pas encore jouées sur `production`.
+
+**Avant de commencer** : tâches 1 à 8 finies. Tout se lance sur le Mac, dans `~/in-the-loop`, branche `feat/foundation`. Ne pas relancer `neon link`. Aucune clé dans un fichier, un commit ou une conversation.
+
+## 1. Écrire la CI et pousser
+Dans Claude Code :
+
+```text
+Lis docs/features/foundation/go-live.md, puis fais la partie code de la tâche 9 de docs/features/foundation/plan.md : la CI, et un vercel.json avec "framework": "nextjs" et "regions": ["fra1"]. Fusionne d'abord origin/main dans feat/foundation. Pousse la branche et ouvre la PR. Ne fusionne pas la PR et ne touche pas à la production.
+```
+
+Francfort est à côté de la base ; par défaut, Vercel calcule aux États-Unis.
+
+## 2. Préparer la base de production
+La migration. L'adresse du propriétaire ne sert que le temps de la commande, sans s'afficher :
+
+```bash
+DATABASE_URL_UNPOOLED="$(neon connection-string production --role-name neondb_owner)" pnpm drizzle-kit migrate
+```
+
+Vérifier que `account` est bien arrivée sur `production` :
+
+```bash
+neon connection-string production --role-name neondb_owner --psql -- -c "\dt public.*"
+```
+
+Si la table manque, s'arrêter : la commande a visé une autre base.
+
+Le rôle limité, puis son droit de connexion :
+
+```bash
+neon roles create --name app --access read_write --branch production
+neon connection-string production --role-name app --psql -- -c "SELECT current_user"
+```
+
+La seconde commande doit répondre `app`. Si la connexion est refusée, comme sur `test` :
+
+```bash
+neon connection-string production --role-name neondb_owner --psql -- -c "ALTER ROLE app WITH LOGIN"
+```
+
+## 3. Préparer la connexion
+Remplacer `TON_EMAIL`. L'inscription se ferme avant que l'app soit en ligne.
+
+```bash
+neon neon-auth enable --branch production
+neon neon-auth user create --email TON_EMAIL --branch production
+neon neon-auth config email-password update --enabled --disable-sign-up --branch production
+neon neon-auth config organization update --enabled false --branch production
+neon neon-auth domain add https://loop.nexxia.pro --branch production
+neon neon-auth domain allow-localhost disable --branch production
+```
+
+Vérifier. La liste des fournisseurs doit être vide ; sinon, `neon neon-auth oauth-provider delete --provider-id NOM --branch production`.
+
+```bash
+neon neon-auth config email-password get --branch production
+neon neon-auth domain list --branch production
+neon neon-auth oauth-provider list --branch production
+```
+
+## 4. Créer le projet Vercel
+1. [vercel.com/new](https://vercel.com/new) → importer `nexxia-studio/in-the-loop`, nom `in-the-loop`, framework **Next.js**.
+2. **Ne saisir aucune variable sur cet écran** : production et previews n'ont pas les mêmes valeurs. Lancer. Ce premier déploiement échoue, `main` ne contient pas encore l'app.
+3. Settings → Environment Variables : ajouter chaque variable deux fois, une pour **Production**, une pour **Preview**, en type **Secret**.
+
+| Variable | Production | Preview |
+| --- | --- | --- |
+| `DATABASE_URL` | commande A | celle de `.env.local` (rôle `app`, branche `test`) |
+| `NEON_AUTH_BASE_URL` | commande B | celle de `.env.local` |
+| `NEON_AUTH_COOKIE_SECRET` | commande C | relancer la commande C : une autre valeur |
+| `ALLOWED_EMAIL` | l'adresse de l'étape 3 | la même |
+
+```bash
+# A : copie l'adresse du rôle limité, avec pooler
+neon connection-string production --role-name app --pooled | pbcopy
+# B : affiche l'adresse d'authentification
+neon neon-auth status --branch production
+# C : copie un secret neuf
+openssl rand -base64 32 | tr -d '\n' | pbcopy
+```
+
+L'adresse du rôle propriétaire ne va jamais dans Vercel (ADR-005).
+
+## 5. Essayer la preview, puis fusionner
+1. Redéployer la preview de la PR, pour qu'elle prenne les variables.
+2. Admettre son adresse exacte sur la branche de test. Jamais `https://*.vercel.app`, qui admettrait les sites de tout le monde.
+
+```bash
+neon neon-auth domain add https://ADRESSE_DE_LA_PREVIEW --branch test
+```
+
+3. Se connecter sur la preview, jouer `/qa foundation`, vérifier que la CI est verte.
+4. Fusionner. Vercel met la production en ligne.
+
+## 6. Brancher l'adresse
+1. Vercel → projet → Settings → Domains → Add Existing → `loop.nexxia.pro`. Ne pas ajouter `nexxia.pro`.
+2. Vercel affiche une valeur de CNAME propre au projet. La copier telle quelle.
+3. Chez l'hébergeur du DNS (Hostinger, d'après les serveurs de noms) → zone DNS de `nexxia.pro` → **ajouter** :
+
+| Type | Nom | Valeur |
+| --- | --- | --- |
+| CNAME | `loop` | celle affichée par Vercel |
+
+4. Si Vercel demande aussi un TXT `_vercel`, l'ajouter de la même façon. Ne modifier aucun autre enregistrement, ni les serveurs de noms.
+5. Attendre que Vercel marque le domaine comme valide. Le certificat HTTPS se crée seul.
+
+## 7. Vérifier en ligne
+- [ ] `https://loop.nexxia.pro/skills` sans session renvoie à la connexion.
+- [ ] « Mot de passe oublié » envoie un code et permet de choisir le mot de passe. Sinon, appliquer le repli retenu à la tâche 6 (tableau « À vérifier » de la [spec](spec.md)).
+- [ ] Après connexion, « Sources » s'affiche vide.
+- [ ] Une seule ligne dans `account` :
+
+```bash
+neon connection-string production --role-name neondb_owner --psql -- -c "SELECT count(*) FROM account"
+```
+
+- [ ] Une PR d'essai avec une erreur de typage est rouge, puis fermée sans fusion.
+
+**En cas de problème** : Vercel → Deployments → Instant Rollback s'il existe une version saine. La base ne revient pas en arrière : une correction passe par une nouvelle migration.
