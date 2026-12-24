@@ -48,12 +48,17 @@ Remplacer `TON_ALIAS` par un alias réservé à la production (ADR-008) : il doi
 neon neon-auth enable --branch production
 neon neon-auth user create --email TON_ALIAS --branch production
 neon neon-auth config email-password update --enabled --disable-sign-up --branch production
+neon neon-auth oauth-provider delete --provider-id google --branch production
 neon neon-auth config organization update --enabled false --branch production
 neon neon-auth domain add https://loop.nexxia.pro --branch production
 neon neon-auth domain allow-localhost disable --branch production
 ```
 
-Vérifier. La liste des fournisseurs doit être vide ; sinon, `neon neon-auth oauth-provider delete --provider-id NOM --branch production`.
+Neon active Google d'office : sa suppression (ci-dessus) est obligatoire.
+
+Puis, à la main, car c'est éteint par défaut : console Neon → projet → branche `production` → page **Better Auth** → activer **Revoke sessions on password reset**. Sans lui, une session ouverte reste valable après un nouveau mot de passe.
+
+Vérifier. La liste des fournisseurs doit être vide, et « Revoke sessions on password reset » activé dans la page Better Auth.
 
 ```bash
 neon neon-auth config email-password get --branch production
