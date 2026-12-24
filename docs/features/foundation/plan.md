@@ -72,7 +72,7 @@
     - La longueur du code et le plafond d'essais par adresse sont vérifiés chez Neon.
     - Les réponses portent `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` et `Referrer-Policy`.
   - Reporté de la tâche 7, en production : se connecter dans un navigateur, changer le mot de passe dans un autre, puis recharger le premier après plus d'une minute. Attendu : la page de connexion. Sinon, ne pas mettre en ligne.
-  - Reporté de la tâche 7 : trancher le blocage possible par un tiers qui connaît l'adresse admise (spec, « Risques ouverts »).
+  - Blocage par un tiers : tranché (ADR-008). Alias secret en production, règle de limite des POST au pare-feu avant de brancher le domaine.
   - Reporté de la tâche 8 bis : un délai maximum sur tous les appels à Neon Auth (proxy, connexion, mot de passe oublié). Quand Neon ne répond pas du tout, la page finit par afficher « Le service de connexion est indisponible… » au lieu de rester en attente, et l'accès reste fermé. Test : un appel qui ne répond jamais.
   - Audit de la tâche 6 : créer l'utilisateur d'Antoine dès l'activation de Neon Auth en production et fermer l'inscription avant la mise en ligne ; vérifier qu'il n'y a qu'un utilisateur ; `NEON_AUTH_COOKIE_SECRET` propre à la production ; vérifier que le rôle `app` peut se connecter ; noter dans `gotchas.md` que recréer l'utilisateur Neon donne un compte vide.
 
