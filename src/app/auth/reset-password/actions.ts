@@ -23,15 +23,8 @@ type Answer = Promise<{ error: { status: number } | null }>;
 // Le SDK type `emailOtp` en `unknown` (plugin absent de son type client). Noms et chemins
 // vérifiés sur sa table d'appels : email-otp/send-verification-otp et email-otp/reset-password.
 const emailOtp = auth.emailOtp as {
-  sendVerificationOtp(args: {
-    email: string;
-    type: "forget-password";
-  }): Answer;
-  resetPassword(args: {
-    email: string;
-    otp: string;
-    password: string;
-  }): Answer;
+  sendVerificationOtp(args: { email: string; type: "forget-password" }): Answer;
+  resetPassword(args: { email: string; otp: string; password: string }): Answer;
 };
 
 const address = z
@@ -46,9 +39,7 @@ const change = z.object({
   code: z
     .string()
     .transform((code) => code.replace(/\s/g, ""))
-    .pipe(
-      z.string().min(1, messages.wrongCode).max(32, messages.wrongCode),
-    ),
+    .pipe(z.string().min(1, messages.missingCode).max(32, messages.wrongCode)),
   password: z
     .string()
     .min(8, messages.shortPassword)
@@ -65,6 +56,7 @@ export async function resetPassword(
 
   if (intent === "restart") return { step: "email", email };
   if (intent === "change") return changePassword(email, formData);
+  if (intent === "have-code") return enterCode(email);
   return requestCode(email);
 }
 
@@ -80,6 +72,15 @@ async function requestCode(email: string): Promise<ResetState> {
   if (message) return { step: "email", email, message };
 
   return { step: "code", email: parsed.data, notice: messages.codeSent };
+}
+
+// « J'ai déjà un code » : rien ne part chez Neon, toutes les adresses sont traitées pareil.
+function enterCode(email: string): ResetState {
+  const parsed = address.safeParse(email);
+  if (!parsed.success) {
+    return { step: "email", email, errors: { email: messages.missingEmail } };
+  }
+  return { step: "code", email: parsed.data };
 }
 
 async function sendCode(email: string) {

@@ -9,10 +9,13 @@ import { useFocusOnError } from "@/components/useFocusOnError";
 
 import { signIn, type SignInState } from "./actions";
 
-export function SignInForm() {
-  const initial: SignInState = {};
+// `arrival` : le message déjà dû à l'affichage, remplacé par la réponse du premier envoi.
+export function SignInForm({ arrival }: { arrival?: string }) {
+  const initial: SignInState = { message: arrival };
   const [state, action, pending] = useActionState(signIn, initial);
-  const form = useFocusOnError(state);
+  // Seule la réponse à un envoi porte l'adresse : à l'arrivée, le focus ne bouge pas.
+  const refused = state.email !== undefined && state.message;
+  const form = useFocusOnError(state, refused ? "password" : undefined);
 
   return (
     // noValidate : les textes d'erreur sont ceux de la spec, pas les bulles du navigateur.

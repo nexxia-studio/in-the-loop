@@ -25,7 +25,7 @@ const sent =
 const wrongCode = "Code incorrect ou expiré. Demande un nouveau code.";
 const tooMany = "Trop d'essais. Attends quelques minutes avant de réessayer.";
 const unreachable =
-  "La connexion ne répond pas. Vérifie ton réseau et réessaie.";
+  "Le service de connexion est indisponible. Réessaie dans quelques minutes.";
 
 const form = (fields: Record<string, string>) => {
   const data = new FormData();
@@ -93,6 +93,48 @@ describe("resetPassword", () => {
       message,
     });
   });
+
+  it.each(["antoine@exemple.test", "intrus@exemple.test"])(
+    "passe à l'étape 2 sans envoyer de code ni interroger Neon (%s)",
+    async (email) => {
+      const result = await resetPassword(
+        start,
+        form({ intent: "have-code", email: ` ${email.toUpperCase()} ` }),
+      );
+
+      expect(result).toEqual({ step: "code", email });
+      expect(sendCode).not.toHaveBeenCalled();
+      expect(changePassword).not.toHaveBeenCalled();
+    },
+  );
+
+  it("demande une adresse bien formée avant de passer à l'étape 2", async () => {
+    const result = await resetPassword(
+      start,
+      form({ intent: "have-code", email: "rien" }),
+    );
+
+    expect(result).toEqual({
+      step: "email",
+      email: "rien",
+      errors: { email: "Écris ton adresse e-mail." },
+    });
+  });
+
+  it.each(["", "   "])(
+    "demande le code quand il est laissé vide (« %s »), sans appeler Neon",
+    async (code) => {
+      const result = await resetPassword(
+        start,
+        change("antoine@exemple.test", code, "assez-long"),
+      );
+
+      expect(result.errors).toEqual({
+        code: "Écris le code reçu par e-mail.",
+      });
+      expect(changePassword).not.toHaveBeenCalled();
+    },
+  );
 
   it("demande une adresse bien formée", async () => {
     const result = await resetPassword(start, request("rien"));

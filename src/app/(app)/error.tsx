@@ -13,9 +13,10 @@ export default function ErrorScreen({ retry }: { retry: () => void }) {
 
   return (
     <>
+      <h1 className="font-display text-screen-title">Chargement impossible</h1>
       <div role="alert">
         <Alert>
-          {"Cet écran ne s'est pas chargé. Vérifie ton réseau et réessaie."}
+          {"Cet écran ne s'est pas chargé. Réessaie dans un instant."}
         </Alert>
       </div>
       <Button disabled={pending} onClick={() => startTransition(() => retry())}>

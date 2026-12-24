@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => {
       environment: integration ? "node" : "jsdom",
       // Refuse une base sans la marque de test avant la première écriture de chaque fichier.
       setupFiles: integration ? ["tests/integration/setup.ts"] : [],
+      // Transformé par Vite : sinon son import de `next/headers` ne se résout pas, ni ne se remplace.
+      server: { deps: { inline: ["@neon/auth"] } },
       // Testing Library démonte le rendu entre deux tests seulement si afterEach est global.
       globals: true,
       include: integration

@@ -10,8 +10,11 @@ it("dit que l'écran ne s'est pas chargé et propose de réessayer", () => {
   render(<ErrorScreen retry={retry} />);
   fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
 
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+    "Chargement impossible",
+  );
   expect(screen.getByRole("alert").textContent).toBe(
-    "Cet écran ne s'est pas chargé. Vérifie ton réseau et réessaie.",
+    "Cet écran ne s'est pas chargé. Réessaie dans un instant.",
   );
   expect(retry).toHaveBeenCalledOnce();
 });

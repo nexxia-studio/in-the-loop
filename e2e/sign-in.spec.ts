@@ -43,7 +43,10 @@ test("ne propose ni inscription ni autre fournisseur", async ({ page }) => {
 
   // Dans <main> : les outils de développement de Next ajoutent leurs propres boutons.
   const main = page.getByRole("main");
-  await expect(main.getByRole("button")).toHaveText(["Se connecter"]);
+  await expect(main.getByRole("button")).toHaveText([
+    "Afficher",
+    "Se connecter",
+  ]);
   await expect(main.getByRole("link")).toHaveText(["Mot de passe oublié"]);
 });
 
@@ -84,6 +87,82 @@ test("mène au code puis refuse un mot de passe court et un code faux", async ({
   await expect(page.getByLabel("Adresse e-mail")).toHaveValue(
     "inconnu@example.com",
   );
+});
+
+// Au clavier, sur le bouton : désactivé pendant l'envoi, il laisse sinon le focus sur `body`.
+async function press(page: Page, name: string) {
+  await page.getByRole("button", { name }).focus();
+  await page.keyboard.press("Enter");
+}
+
+test("rend le focus au mot de passe après chaque refus, même identique", async ({
+  page,
+}) => {
+  await page.goto("/auth/sign-in");
+  await page.getByLabel("Adresse e-mail").fill("inconnu@example.com");
+  const password = page.getByLabel("Mot de passe", { exact: true });
+  await password.fill("faux");
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const submit = page.getByRole("button", { name: /Se connecter|en cours/ });
+    await submit.focus();
+    await page.keyboard.press("Enter");
+    await expect(submit).toBeDisabled();
+    await expect(submit).toBeEnabled();
+
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(refused);
+    await expect(password).toBeFocused();
+  }
+});
+
+test("garde le focus dans le formulaire du code, puis le rend à l'adresse", async ({
+  page,
+}) => {
+  await page.goto("/auth/reset-password");
+  await page.getByLabel("Adresse e-mail").fill("inconnu@example.com");
+  await press(page, "J'ai déjà un code");
+  const code = page.getByLabel("Code reçu par e-mail");
+  await expect(code).toBeFocused();
+  await code.fill("000000");
+  await page.getByLabel("Nouveau mot de passe").fill("assez-long-cette-fois");
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const submit = page.getByRole("button", {
+      name: /Changer le mot de passe|en cours/,
+    });
+    await submit.focus();
+    await page.keyboard.press("Enter");
+    await expect(submit).toBeDisabled();
+    await expect(submit).toBeEnabled();
+
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      "Code incorrect ou expiré. Demande un nouveau code.",
+    );
+    await expect(code).toBeFocused();
+  }
+
+  await press(page, "Demander un nouveau code");
+  await expect(page.getByLabel("Adresse e-mail")).toBeFocused();
+});
+
+test("passe à l'étape 2 sans envoyer de code et rappelle l'adresse", async ({
+  page,
+}) => {
+  await page.goto("/auth/reset-password");
+  await page.getByLabel("Adresse e-mail").fill("inconnu@example.com");
+
+  await page.getByRole("button", { name: "J'ai déjà un code" }).click();
+
+  const main = page.getByRole("main");
+  await expect(main.getByText("Code pour inconnu@example.com")).toBeVisible();
+  await expect(main.locator('[aria-live="polite"]')).toBeEmpty();
+  await expect(
+    page.getByLabel("Nouveau mot de passe"),
+  ).toHaveAccessibleDescription("8 caractères au moins.");
+  await page.getByRole("button", { name: "Changer le mot de passe" }).click();
+  await expect(main.getByText("Écris le code reçu par e-mail.")).toBeVisible();
+  await main.getByRole("link", { name: "Retour à la connexion" }).click();
+  await expect(page.getByRole("heading", { name: "Connexion" })).toBeVisible();
 });
 
 for (const path of ["/auth/sign-in", "/auth/reset-password"]) {

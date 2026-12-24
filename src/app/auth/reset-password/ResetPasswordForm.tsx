@@ -14,11 +14,22 @@ import { resetPassword, type ResetState } from "./actions";
 const secondary =
   "inline-flex min-h-11 cursor-pointer items-center self-start underline underline-offset-4";
 
+const back = (
+  <Link href="/auth/sign-in" className={secondary}>
+    Retour à la connexion
+  </Link>
+);
+
 export function ResetPasswordForm() {
   const initial: ResetState = { step: "email" };
   const [state, action, pending] = useActionState(resetPassword, initial);
-  const form = useFocusOnError(state);
   const asking = state.step === "email";
+  // Le champ à reprendre après un envoi. À l'étape 1, l'adresse n'est dans l'état qu'après un
+  // envoi : rien ne bouge à l'arrivée.
+  const resume = asking
+    ? state.email !== undefined && "email"
+    : state.message && "code";
+  const form = useFocusOnError(state, resume || undefined);
 
   return (
     <form
@@ -29,6 +40,7 @@ export function ResetPasswordForm() {
       noValidate
       className="flex flex-col gap-4"
     >
+      {!asking && <p className="wrap-anywhere">Code pour {state.email}</p>}
       <Notice>{state.notice}</Notice>
       {state.message && (
         <div role="alert">
@@ -56,9 +68,16 @@ export function ResetPasswordForm() {
           >
             {pending ? "Envoi en cours" : "Recevoir un code"}
           </Button>
-          <Link href="/auth/sign-in" className={secondary}>
-            Retour à la connexion
-          </Link>
+          <button
+            type="submit"
+            name="intent"
+            value="have-code"
+            disabled={pending}
+            className={secondary}
+          >
+            {"J'ai déjà un code"}
+          </button>
+          {back}
         </>
       ) : (
         <>
@@ -89,6 +108,7 @@ export function ResetPasswordForm() {
             autoComplete="new-password"
             required
             minLength={8}
+            hint="8 caractères au moins."
             error={state.errors?.password}
           />
           {/* Premier bouton d'envoi du formulaire : c'est lui que déclenche la touche Entrée. */}
@@ -110,6 +130,7 @@ export function ResetPasswordForm() {
           >
             Demander un nouveau code
           </button>
+          {back}
         </>
       )}
     </form>

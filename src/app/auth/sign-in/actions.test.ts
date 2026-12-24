@@ -14,7 +14,7 @@ const refused =
   "Adresse ou mot de passe incorrect. Réessaie, ou choisis un nouveau mot de passe.";
 const tooMany = "Trop d'essais. Attends quelques minutes avant de réessayer.";
 const unreachable =
-  "La connexion ne répond pas. Vérifie ton réseau et réessaie.";
+  "Le service de connexion est indisponible. Réessaie dans quelques minutes.";
 
 const form = (email: string, password: string, extra = {}) => {
   const data = new FormData();
