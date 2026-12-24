@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { startTransition, use, useState } from "react";
 import { expect, it, vi } from "vitest";
 
 import ErrorScreen from "./error";
@@ -13,4 +14,31 @@ it("dit que l'écran ne s'est pas chargé et propose de réessayer", () => {
     "Cet écran ne s'est pas chargé. Vérifie ton réseau et réessaie.",
   );
   expect(retry).toHaveBeenCalledOnce();
+});
+
+it("désactive « Réessayer » pendant le nouvel essai", async () => {
+  let finish = () => {};
+  const attempt = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  // Comme le `retry` de Next : une transition qui attend le nouveau rendu du serveur.
+  function Screen() {
+    const [pending, setPending] = useState<Promise<void>>();
+    if (pending) use(pending);
+    return (
+      <ErrorScreen retry={() => startTransition(() => setPending(attempt))} />
+    );
+  }
+  render(<Screen />);
+  const button = screen.getByRole<HTMLButtonElement>("button", {
+    name: "Réessayer",
+  });
+
+  await act(async () => {
+    fireEvent.click(button);
+  });
+  expect(button.disabled).toBe(true);
+
+  await act(async () => finish());
+  expect(button.disabled).toBe(false);
 });
