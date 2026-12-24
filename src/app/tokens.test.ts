@@ -82,6 +82,19 @@ it("chaque style de texte de DESIGN.md existe dans le thème", () => {
   }
 });
 
+it("la barre a la couleur de sa recette, et une version opaque", () => {
+  const [, r, g, b, alpha] =
+    read("../../DESIGN.md").match(
+      /^\| Barre \|.*`rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)`.*flou 16 px/m,
+    ) ?? [];
+
+  const declared = theme();
+
+  expect(declared.get("--color-dock")).toBe(`rgb(${r} ${g} ${b} / ${alpha})`);
+  expect(declared.get("--color-dock-solid")).toBe(`rgb(${r} ${g} ${b})`);
+  expect(declared.get("--blur-dock")).toBe("16px");
+});
+
 it("aucun composant ne porte de couleur en dur ni de valeur arbitraire", () => {
   const src = new URL("../", import.meta.url);
   const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(

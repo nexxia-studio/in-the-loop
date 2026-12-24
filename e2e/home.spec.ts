@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// L'écran Sources lui-même est vérifié par src/app/page.test.tsx. Aucun e2e ne se connecte :
+// L'écran Sources lui-même est vérifié par src/app/(app)/page.test.tsx. Aucun e2e ne se connecte :
 // il faudrait l'adresse admise et son mot de passe.
 for (const path of ["/", "/skills"]) {
   test(`renvoie ${path} vers la connexion sans session`, async ({

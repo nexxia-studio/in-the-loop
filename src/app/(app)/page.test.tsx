@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import Page from "./page";
+import Page, { metadata } from "./page";
 
 const requireAccount = vi.hoisted(() => vi.fn());
 vi.mock("@/auth/require-account", () => ({ requireAccount }));
@@ -20,6 +20,20 @@ describe("écran Sources", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Sources" }),
     ).toBeDefined();
+  });
+
+  it("affiche l'état vide, sans action à faire", async () => {
+    requireAccount.mockResolvedValue({ id: "account-1" });
+
+    render(await Page());
+
+    expect(screen.getByText("Aucune source pour l'instant.")).toBeDefined();
+    expect(
+      screen.getByText(
+        "Tu ne peux pas encore en ajouter : c'est la prochaine étape du projet.",
+      ),
+    ).toBeDefined();
+    expect(metadata.title).toBe("Sources");
   });
 
   it("propose de se déconnecter", async () => {
