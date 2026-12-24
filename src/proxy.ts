@@ -8,6 +8,16 @@ const authMiddleware = auth.middleware({ loginUrl: "/auth/sign-in" });
 
 export default async function proxy(request: NextRequest) {
   const response = await authMiddleware(request);
+  // Une action serveur redirigée ne s'exécute pas : « Se déconnecter », cliqué pendant une panne,
+  // laisserait les cookies. La laisser passer n'ouvre rien : une action s'exécute déjà depuis la
+  // connexion (ADR-008), d'où chacune vérifie elle-même ses droits par requireAccount().
+  if (
+    request.method === "POST" &&
+    request.headers.has("next-action") &&
+    response.headers.has("location")
+  ) {
+    return NextResponse.next();
+  }
   const renewed = response.headers.getSetCookie();
   if (!response.headers.has("x-middleware-next") || renewed.length === 0) {
     return response;

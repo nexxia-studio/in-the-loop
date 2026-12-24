@@ -3,6 +3,7 @@ import "server-only";
 import { NEON_AUTH_SESSION_COOKIE_NAME } from "@neon/auth/server";
 import { cookies } from "next/headers";
 
+import { AUTH_TIMEOUT_MS } from "@/auth/fetch-timeout";
 import { readEnv } from "@/env";
 
 // Avant un envoi, pour toute adresse : en panne, la réponse ne dépend pas d'elle. Les clés
@@ -30,8 +31,7 @@ async function fails(path: string, headers?: Record<string, string>) {
     const response = await fetch(`${readEnv().NEON_AUTH_BASE_URL}/${path}`, {
       ...(headers && { headers }),
       cache: "no-store",
-      // Le délai que le SDK met à lire une session.
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(AUTH_TIMEOUT_MS),
     });
     if (response.status < 500) return false;
     console.error(

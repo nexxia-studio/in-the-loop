@@ -2,10 +2,12 @@ import "server-only";
 
 import { createNeonAuth } from "@neon/auth/next/server";
 
+import { limitAuthFetch } from "@/auth/fetch-timeout";
 import { authLogger } from "@/auth/logger";
 import { readEnv } from "@/env";
 
 const env = readEnv();
+limitAuthFetch(env.NEON_AUTH_BASE_URL);
 
 export const auth = createNeonAuth({
   baseUrl: env.NEON_AUTH_BASE_URL,

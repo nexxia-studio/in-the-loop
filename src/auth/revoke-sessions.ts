@@ -6,6 +6,7 @@ import {
 } from "@neon/auth/server";
 import { headers } from "next/headers";
 
+import { limitAuthFetch } from "@/auth/fetch-timeout";
 import { authLogger } from "@/auth/logger";
 import { readEnv } from "@/env";
 
@@ -16,6 +17,7 @@ export async function revokeAllSessions(credentials: {
   password: string;
 }) {
   const env = readEnv();
+  limitAuthFetch(env.NEON_AUTH_BASE_URL);
   const origin = (await headers()).get("origin") ?? "";
   const jar = new Map<string, string>();
   const server = createAuthServer({

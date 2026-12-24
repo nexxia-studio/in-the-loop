@@ -11,3 +11,5 @@
 - Montant faux de quelques centimes après calcul → float côté JS → stocker et calculer en entiers `_cents`, formater seulement à l'affichage.
 - Enum Postgres impossible à modifier sans migration lourde → utiliser `text` + `CHECK (col IN (...))`.
 - Formulaire de contact spammé → ajouter honeypot + rate limit + vérification du temps de remplissage ; tester en local, jamais sur le formulaire en prod.
+- « Sources » vide après avoir recréé l'utilisateur dans Neon → le compte est lié à l'identifiant Neon, pas à l'adresse : un nouvel utilisateur ouvre un compte vide → ne pas supprimer l'utilisateur ; sinon, rattacher `account.auth_user_id` au nouveau.
+- Règle de pare-feu ou contrôle limité à la page d'un formulaire, contourné → une action serveur Next s'exécute quel que soit le chemin du POST → filtrer sur la méthode, et vérifier les droits dans l'action (ADR-008).

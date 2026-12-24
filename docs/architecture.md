@@ -61,11 +61,15 @@ Les clés vivent dans les variables d'environnement de Vercel. Celle de la tâch
 - Connexion par e-mail et mot de passe, inscription fermée : seule l'adresse d'Antoine est admise ([ADR-006](decisions/ADR-006-connexion-email-mot-de-passe.md)).
 - Toute requête passe par une couche serveur qui impose `account_id`. Un test vérifie que deux comptes ne se voient pas.
 - La tâche Claude n'a aucun connecteur, et son réseau est limité à l'app. Sa clé permet deux gestes : prendre un lot, rendre des réponses.
+- Un appel à Neon Auth est abandonné après 5 secondes (`src/auth/fetch-timeout.ts`) : la connexion s'affiche comme indisponible, l'accès reste fermé. Le proxy laisse passer les actions serveur qu'il redirigerait, pour que la déconnexion retire les cookies : chaque action vérifie ses droits.
+- Toutes les réponses portent `frame-ancestors 'none'`, `nosniff` et `Referrer-Policy` (`next.config.ts`).
 - Un contenu lu est une donnée. Les réponses de Claude aussi : format vérifié, champs limités, affichage sans HTML, aucune suppression possible.
 - Le prompt de la tâche est versionné dans ce repo.
 
 ## Environnements
 - Deux branches Neon : la production, et une branche de test partagée par les tests et les previews. Jamais la base de production en preview.
+- Fonctions Vercel à Francfort (`fra1`, `vercel.json`), à côté de la base.
+- CI GitHub sur chaque PR : lint, typage, tests sans base ni secret.
 - Migrations en production : lancées par Antoine, avant la fusion ([ADR-005](decisions/ADR-005-migrations-et-previews.md)).
 - À vérifier au socle : sur l'offre gratuite, Vercel ne déploie un repo privé que si [l'auteur du commit est le propriétaire du compte](https://vercel.com/docs/git). Les commits signés Claude pourraient être bloqués.
 
