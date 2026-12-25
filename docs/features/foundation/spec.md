@@ -45,6 +45,7 @@ Tous sur la branche de test, à 390 px.
 1. **Connexion.** Antoine ouvre `/skills` sans session, arrive à la connexion, se connecte, voit un écran vide avec la barre.
 2. **Refus.** Mauvais mot de passe, puis adresse inconnue : même message.
 3. **Intrus.** Un second utilisateur, créé dans Neon sur la branche de test, se connecte : accès refusé, aucune ligne `account` en plus.
+   - L'app arrête l'intrus avant tout appel à Neon : il n'a jamais de session. Pour jouer aussi le refus côté serveur, se connecter avec l'adresse admise, relancer l'app avec `ALLOWED_EMAIL=autre@exemple.test pnpm dev`, recharger `/` : retour à la connexion, aucune ligne `account` en plus. Relancer ensuite sans la variable.
 4. **Mot de passe oublié.** Code reçu, nouveau mot de passe, connexion.
 5. **Déconnexion.** Retour arrière après déconnexion : aucun contenu.
 
@@ -140,6 +141,7 @@ Réponses au 23/12/2026 (tâche 6) :
 - Effet concret de ce blocage : Antoine peut être empêché de se connecter et de réinitialiser son mot de passe. Trois codes faux annulent son code en cours (lu dans Better Auth 1.7.31, non mesuré chez Neon).
 - **Réduit par l'ADR-008.** Un tiers qui connaît l'adresse peut tenter de deviner le code : 6 chiffres, 5 minutes, 3 essais par code, compteur remis à zéro à chaque demande. Avec les valeurs lues, environ 0,4 % de réussite par jour ; calcul non mesuré.
 - Si Neon se tait pendant un changement de mot de passe, ou l'applique après le délai, les anciennes sessions restent ouvertes sous « indisponible ». Refaire « Mot de passe oublié » une fois le service revenu.
+- À confirmer avec VoiceOver : un envoi par la touche Entrée depuis le champ fautif n'y déplace pas le focus, déjà sur place ; l'erreur sous le champ pourrait ne pas être annoncée.
 
 ## Conditions de /qa
 - Le scénario 5 (retour arrière après déconnexion) se joue avec une vraie session : aucun test automatique ne se connecte.

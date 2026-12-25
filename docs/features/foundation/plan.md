@@ -81,6 +81,8 @@
 
 ## Corrections QA
 <!-- Alimenté par /qa. Même format que les tâches. -->
+- [x] P1 : aucune ancienne erreur pendant un nouvel envoi, sur la connexion et « Mot de passe oublié » (`9862c4e`).
+- [ ] À confirmer avec VoiceOver : envoi par Entrée depuis le champ fautif, l'erreur est-elle annoncée ?
 
 ## Terminé
 <!-- scribe déplace ici les tâches cochées avec la date. -->
