@@ -33,6 +33,8 @@ export function ResetPasswordForm() {
     ? state.email !== undefined && "email"
     : state.message && "code";
   const form = useFocusOnError(state, resume || undefined);
+  // Pendant un envoi, les erreurs de la réponse précédente ne valent plus.
+  const { message, errors }: Partial<ResetState> = pending ? {} : state;
 
   return (
     <form
@@ -49,9 +51,9 @@ export function ResetPasswordForm() {
     >
       {!asking && <p className="wrap-anywhere">Code pour {state.email}</p>}
       <Notice>{state.notice}</Notice>
-      {state.message && (
+      {message && (
         <div role="alert">
-          <Alert>{state.message}</Alert>
+          <Alert>{message}</Alert>
         </div>
       )}
       {asking ? (
@@ -64,7 +66,7 @@ export function ResetPasswordForm() {
             autoComplete="username"
             required
             defaultValue={state.email}
-            error={state.errors?.email}
+            error={errors?.email}
           />
           <Button
             type="submit"
@@ -108,7 +110,7 @@ export function ResetPasswordForm() {
             // Le champ apparaît avec l'étape 2 : le focus y va.
             autoFocus
             required
-            error={state.errors?.code}
+            error={errors?.code}
           />
           <Field
             label="Nouveau mot de passe"
@@ -118,7 +120,7 @@ export function ResetPasswordForm() {
             required
             minLength={8}
             hint="8 caractères au moins."
-            error={state.errors?.password}
+            error={errors?.password}
           />
           {/* Premier bouton d'envoi du formulaire : c'est lui que déclenche la touche Entrée. */}
           <Button

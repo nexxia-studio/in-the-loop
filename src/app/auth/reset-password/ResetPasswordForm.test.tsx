@@ -68,3 +68,35 @@ it("n'annonce aucun changement après « Demander un nouveau code »", async () 
   expect(disabled("Changer le mot de passe")).toBe(true);
   expect(screen.queryByText("Changement en cours")).toBeNull();
 });
+
+it("retire l'ancienne erreur d'adresse pendant une nouvelle demande de code", async () => {
+  resetPassword.mockResolvedValueOnce({
+    step: "email",
+    email: "pas-une-adresse",
+    errors: { email: "Écris ton adresse e-mail." },
+  });
+  render(<ResetPasswordForm />);
+  await press("Recevoir un code");
+  screen.getByText("Écris ton adresse e-mail.");
+
+  await press("Recevoir un code");
+
+  expect(screen.queryByText("Écris ton adresse e-mail.")).toBeNull();
+});
+
+it("retire les anciennes erreurs de l'étape 2 pendant un nouvel envoi", async () => {
+  await atStepTwo();
+  resetPassword.mockResolvedValueOnce({
+    step: "code",
+    email: "antoine@exemple.test",
+    message: "Code incorrect ou expiré.",
+    errors: { password: "Choisis au moins 8 caractères." },
+  });
+  await press("Changer le mot de passe");
+  screen.getByText("Code incorrect ou expiré.");
+
+  await press("Changer le mot de passe");
+
+  expect(screen.queryByText("Code incorrect ou expiré.")).toBeNull();
+  expect(screen.queryByText("Choisis au moins 8 caractères.")).toBeNull();
+});

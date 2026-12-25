@@ -16,6 +16,8 @@ export function SignInForm({ arrival }: { arrival?: string }) {
   // Seule la réponse à un envoi porte l'adresse : à l'arrivée, le focus ne bouge pas.
   const refused = state.email !== undefined && state.message;
   const form = useFocusOnError(state, refused ? "password" : undefined);
+  // Pendant un envoi, les erreurs de la réponse précédente ne valent plus.
+  const { message, errors }: SignInState = pending ? {} : state;
 
   return (
     // noValidate : les textes d'erreur sont ceux de la spec, pas les bulles du navigateur.
@@ -27,9 +29,9 @@ export function SignInForm({ arrival }: { arrival?: string }) {
       noValidate
       className="flex flex-col gap-4"
     >
-      {state.message && (
+      {message && (
         <div role="alert">
-          <Alert>{state.message}</Alert>
+          <Alert>{message}</Alert>
         </div>
       )}
       <Field
@@ -39,7 +41,7 @@ export function SignInForm({ arrival }: { arrival?: string }) {
         autoComplete="username"
         required
         defaultValue={state.email}
-        error={state.errors?.email}
+        error={errors?.email}
       />
       <Field
         label="Mot de passe"
@@ -47,7 +49,7 @@ export function SignInForm({ arrival }: { arrival?: string }) {
         type="password"
         autoComplete="current-password"
         required
-        error={state.errors?.password}
+        error={errors?.password}
       />
       <Button type="submit" disabled={pending} className="mt-2">
         {pending ? "Connexion en cours" : "Se connecter"}
