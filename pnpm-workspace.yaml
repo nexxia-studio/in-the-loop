@@ -1,0 +1,3 @@
+# Scripts d'installation refusés : le binaire d'esbuild arrive par ses paquets de plateforme.
+allowBuilds:
+  esbuild: false

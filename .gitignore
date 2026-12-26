@@ -8,3 +8,11 @@ qa-screenshots/
 .claude/settings.local.json
 .claude/agent-memory/
 graphify-out/cache/
+
+# Outillage de l'app
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/

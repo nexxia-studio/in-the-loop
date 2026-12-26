@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/* Les valeurs viennent de DESIGN.md (vérifié par tokens.test.ts) et ne sont déclarées qu'ici.
+   Les « initial » retirent la palette et les échelles par défaut de Tailwind. */
+@theme {
+  --color-*: initial;
+  --color-background: #3f534a;
+  --color-foreground: #f1f7f4;
+  --color-foreground-muted: #d3e2da;
+  --color-cream: #f2f1eb;
+  --color-ink: #14231d;
+  --color-ink-muted: #1f2f28;
+  --color-button-ink: #1b2c25;
+  --color-graft: #ffb59a;
+  --color-graft-ink: #3a1a10;
+  --color-field: #31463d;
+  --color-control-border: rgb(255 255 255 / 0.55);
+  --color-warning: #6b4700;
+  --color-error: #9b1c1c;
+  --color-glass-fallback: #ced1cb;
+  /* Recette « Barre » de DESIGN.md, et sa version opaque. */
+  --color-dock: rgb(50 68 60 / 0.93);
+  --color-dock-solid: rgb(50 68 60);
+  --blur-dock: 16px;
+
+  --font-*: initial;
+  --font-sans: var(--font-instrument-sans), sans-serif;
+  --font-display: var(--font-poppins), sans-serif;
+
+  /* Cinq styles, aucun autre. Les titres ajoutent font-display. */
+  --text-*: initial;
+  --text-screen-title: 29px;
+  --text-screen-title--font-weight: 900;
+  --text-screen-title--line-height: 1.14;
+  --text-screen-title--letter-spacing: -0.005em;
+  --text-card-title: 17px;
+  --text-card-title--font-weight: 600;
+  --text-card-title--line-height: 1.3;
+  --text-card-title--letter-spacing: -0.005em;
+  --text-section-title: 19px;
+  --text-section-title--font-weight: 600;
+  --text-section-title--line-height: 1.3;
+  --text-section-title--letter-spacing: -0.005em;
+  --text-body: 16px;
+  --text-body--font-weight: 400;
+  --text-body--line-height: 1.5;
+  --text-detail: 14px;
+  --text-detail--font-weight: 400;
+  --text-detail--line-height: 1.4;
+
+  --radius-*: initial;
+  --radius-mark: 5px;
+  --radius-tag: 8px;
+  --radius-control: 14px;
+  --radius-dock-item: 18px;
+  --radius-card: 22px;
+  --radius-dock: 26px;
+
+  /* Unité = xs. sm, md, lg, xl = 2, 3, 4, 6 (p-2, p-3, p-4, p-6). Pas de --spacing-sm
+     et consorts : ils écraseraient max-w-sm, w-md, etc. */
+  --spacing: 4px;
+  --spacing-cable-gap: 46px;
+}
+
+/* La barre : presque opaque et floutée, opaque sans flou ou avec la transparence réduite. */
+@utility glass-dock {
+  background-color: var(--color-dock-solid);
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: var(--color-dock);
+    -webkit-backdrop-filter: blur(var(--blur-dock));
+    backdrop-filter: blur(var(--blur-dock));
+
+    @media (prefers-reduced-transparency: reduce) {
+      background-color: var(--color-dock-solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* À 16 px des bords, au-dessus de la zone sûre. */
+@utility dock-position {
+  right: calc(var(--spacing) * 4 + env(safe-area-inset-right));
+  bottom: calc(var(--spacing) * 4 + env(safe-area-inset-bottom));
+  left: calc(var(--spacing) * 4 + env(safe-area-inset-left));
+}
+
+/* La place de la barre (64 px), 16 px dessous et 16 px dessus : rien ne reste caché. */
+@utility clear-dock {
+  padding-bottom: calc(var(--spacing) * 24 + env(safe-area-inset-bottom));
+}
+
+@layer base {
+  /* Un élément qui prend le focus défile au-dessus de la barre, pas dessous. */
+  html:has(.clear-dock) {
+    scroll-padding-bottom: calc(
+      var(--spacing) * 24 + env(safe-area-inset-bottom)
+    );
+  }
+
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background font-sans text-body text-foreground;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* raccourci: contour crème partout — passer en ink sur les cartes crème quand elles arrivent. */
+  :focus-visible {
+    outline: 2px solid var(--color-cream);
+    outline-offset: 2px;
+  }
+}
