@@ -1,9 +1,9 @@
 # Parcours SaaS — In the Loop
 
-Dernière mise à jour : 2026-12-23
+Dernière mise à jour : 2026-12-27
 
 ## En deux lignes
-Veille tech automatique qui transforme vidéos et repos en améliorations des skills Claude d'Antoine. Cadrage fait, architecture décidée.
+Veille tech automatique qui transforme vidéos et repos en améliorations des skills Claude d'Antoine. Socle en ligne sur loop.nexxia.pro, dernières vérifications en cours.
 
 ## Phases
 
@@ -15,7 +15,7 @@ Veille tech automatique qui transforme vidéos et repos en améliorations des sk
 | 4. Architecture (bloquante) | fait | docs/architecture.md, docs/data-model.md, docs/decisions/ | Choix d'Antoine le 22/12, validés à la fusion de la PR |
 | 5. Juridique | reportée : outil perso | docs/legal.md | |
 | 6. Design | fait | DESIGN.md, .claude/skills/ | Charte et sous-skills `nexxia-ux`, `nexxia-web-design`, `nexxia-front-end` validés par Antoine le 22/12 |
-| 7. Socle | en cours | docs/features/foundation/ | Kit adapté, projet Neon créé ; spec et plan écrits, app à construire |
+| 7. Socle | en cours | docs/features/foundation/ | En ligne depuis le 26/12 (PR 12). Restent deux vérifications de l'étape 7 de `go-live.md` : connexion après une nuit, limite des POST sur le domaine |
 | 8. Modules | à faire | docs/modules/, docs/features/ | |
 | 9. Lancement | à faire | docs/launch.md | |
 | 10. Mesure | à faire | docs/metrics.md | |
@@ -53,6 +53,7 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 | 2026-12-22 | 7 | Une seule branche de test pour les tests et les previews (ADR-005) | Une branche par preview copierait les données de production |
 | 2026-12-22 | 7 | Connexion par e-mail et mot de passe, inscription fermée (ADR-006) | Neon sait fermer l'inscription dans ce mode |
 | 2026-12-23 | 7 | Production sur loop.nexxia.pro (ADR-007) | Domaine déjà possédé ; un seul enregistrement DNS à ajouter |
+| 2026-12-24 | 7 | Adresse de connexion secrète en production, limite des POST au pare-feu (ADR-008) | Un tiers qui connaît l'adresse pourrait bloquer la connexion d'Antoine |
 
 ## En attente de preuve
 | Expérience | Seuil fixé | Qui | Pour quand |
@@ -60,7 +61,8 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 | La veille améliore les skills | Sur 10 repos jugés et relus : 2 propositions greffées, 7 repos sans verdict faux | Antoine | Après la tranche 3 de la première boucle |
 
 ## Prochaines actions
-- [ ] Socle : créer la branche Neon `test`, puis exécuter `docs/features/foundation/plan.md` sur le Mac d'Antoine.
+- [x] Socle : créer la branche Neon `test`, puis exécuter `docs/features/foundation/plan.md` sur le Mac d'Antoine (PR 12, fusionnée le 26/12).
+- [ ] Socle : finir l'étape 7 de `docs/features/foundation/go-live.md` (connexion après une nuit, limite des POST sur loop.nexxia.pro). La phase 7 passe alors à « fait ».
 - [ ] Relire les trois tranches de la première boucle : `docs/features/add-repo/`, `judge-source/`, `apply-proposal/`.
 - [ ] Avant l'import : confirmer que l'Impeccable du kit est bien `pbakaus/impeccable`.
 - [x] Choisir le repo attaché à la tâche Claude : un petit repo dédié (Antoine, 23/12).
@@ -69,8 +71,8 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 - [ ] Après les quatre écrans : corriger les trois sous-skills de design selon l'essai, puis les copier dans `nexxia-skills`.
 - [x] Phase 7 : adapter à Neon et Drizzle ce que le kit écrivait encore pour Supabase (fait le 22/12).
 - [x] Phase 7 : trancher les migrations en production, la base des previews et la connexion (ADR-005 et ADR-006, 22/12).
-- [ ] Phase 7 : créer le projet Neon (Francfort), sa branche de test et le projet Vercel.
-- [ ] Phase 7 : poser les garde-fous que les règles supposent (rôle limité, import de la base interdit hors `src/db/`, test de structure, test à deux comptes).
+- [x] Phase 7 : créer le projet Neon (Francfort), sa branche de test et le projet Vercel (fait le 24/12).
+- [x] Phase 7 : poser les garde-fous que les règles supposent (rôle limité, import de la base interdit hors `src/db/`, test de structure, test à deux comptes). Livrés avec la PR 12.
 - [ ] Phase 7 : Antoine crée la clé Google pour l'API YouTube.
 - [x] Créer l'équipe Linear « In the Loop » et y reporter les décisions (fait le 23/12).
 
@@ -78,6 +80,6 @@ Statuts : à faire · en cours · en attente de preuve · fait · reportée : ra
 - Repo (créé depuis le kit) : nexxia-studio/in-the-loop
 - Stack retenue : Next.js, Drizzle, Neon, Vercel
 - Linear (équipe) : https://linear.app/nexxia-studio/team/LOOP (mise en ligne : LOOP-9)
-- Production : https://loop.nexxia.pro, prévue, pas encore en ligne (`docs/features/foundation/go-live.md`)
+- Production : https://loop.nexxia.pro, en ligne depuis le 26/12 (`docs/features/foundation/go-live.md`)
 - Base de données : Neon, projet `in-the-loop` (Francfort)
 - Artifact d'origine : https://claude.ai/artifact/RKuoecTzEFkqUBp9JzTrGZ
