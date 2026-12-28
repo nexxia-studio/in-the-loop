@@ -1,6 +1,6 @@
 # Mettre en ligne sur loop.nexxia.pro
 
-Tâche 9 du [plan](plan.md), pas à pas. Adresse décidée dans l'[ADR-007](../../decisions/ADR-007-adresse-loop-nexxia-pro.md). Commandes tirées des docs Neon et Vercel lues le 23/12/2026, pas encore jouées sur `production`.
+Tâche 9 du [plan](plan.md), pas à pas. Adresse décidée dans l'[ADR-007](../../decisions/ADR-007-adresse-loop-nexxia-pro.md). Commandes tirées des docs Neon et Vercel lues le 23/12/2026. Étapes 1 à 6 faites entre le 24 et le 26/12/2026 ; étape 7 en cours.
 
 **Avant de commencer** : tâches 1 à 8 finies. Tout se lance sur le Mac, dans `~/in-the-loop`, branche `feat/foundation`. Ne pas relancer `neon link`. Aucune clé dans un fichier, un commit ou une conversation.
 
@@ -130,22 +130,22 @@ Prérequis : la règle `limite-post` est publiée (étape 4).
 5. Attendre que Vercel marque le domaine comme valide. Le certificat HTTPS se crée seul.
 
 ## 7. Vérifier en ligne
-- [ ] `https://loop.nexxia.pro/skills` sans session renvoie à la connexion.
-- [ ] « Mot de passe oublié » envoie un code et permet de choisir le mot de passe. Sinon, appliquer le repli retenu à la tâche 6 (tableau « À vérifier » de la [spec](spec.md)).
-- [ ] Après connexion, « Sources » s'affiche vide.
-- [ ] Se connecter dans un navigateur, changer le mot de passe dans un autre, recharger le premier après plus d'une minute : page de connexion. Sinon, ne pas rester en ligne.
+- [x] `https://loop.nexxia.pro/skills` sans session renvoie à la connexion. Vérifié le 26/12.
+- [x] (27/12, Antoine) « Mot de passe oublié » envoie un code et permet de choisir le mot de passe. Sinon, appliquer le repli retenu à la tâche 6 (tableau « À vérifier » de la [spec](spec.md)).
+- [x] Après connexion, « Sources » s'affiche vide. Vérifié par Antoine le 27/12.
+- [x] (27/12, Antoine) Se connecter dans un navigateur, changer le mot de passe dans un autre, recharger le premier après plus d'une minute : page de connexion. Sinon, ne pas rester en ligne.
 - [ ] Après une longue inactivité (une nuit), se connecter : la connexion doit aboutir. Si « Le service de connexion est indisponible » apparaît à tort, Neon met plus de temps à se réveiller : relever `AUTH_TIMEOUT_MS` (`src/auth/fetch-timeout.ts`). La lecture de session du SDK garde ses 3 secondes, non réglables.
 - [ ] La limite répond : la commande suivante finit par des `429` (envois vides, rien ne part vers Neon). Attendre ensuite 10 minutes avant de se connecter depuis le même réseau.
 
 ```bash
 for i in $(seq 1 25); do curl -s -o /dev/null -w '%{http_code} ' -X POST https://loop.nexxia.pro/auth/sign-in; done; echo
 ```
-- [ ] Une seule ligne dans `account` :
+- [x] Une seule ligne dans `account`, relevé le 27/12 :
 
 ```bash
 neon connection-string production --role-name neondb_owner --psql -- -c "SELECT count(*) FROM account"
 ```
 
-- [ ] Une PR d'essai avec une erreur de typage est rouge, puis fermée sans fusion.
+- [x] Une PR d'essai avec une erreur de typage est rouge, puis fermée sans fusion. Vérifié le 27/12 (PR 13 : échec à `pnpm typecheck`).
 
 **En cas de problème** : Vercel → Deployments → Instant Rollback s'il existe une version saine. La base ne revient pas en arrière : une correction passe par une nouvelle migration.
